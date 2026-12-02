@@ -64,6 +64,36 @@ export interface WaitlistLinkRow {
   /** Accounts made through this link on the web, waitlist or not. */
   shopper_accounts: number;
   store_accounts: number;
+  /** Joins and accounts that came while the link was paused (not counted). */
+  while_paused: number;
+  /** Saved in the console. A code used but never saved has saved: false. */
+  saved: boolean;
+  /** Who the link is for; null when not saved. */
+  name: string | null;
+  /** Which waitlist the link opens. */
+  target: WaitlistLinkTarget;
+  note: string;
+  paused: boolean;
+  created_by_name: string | null;
+  created_at: string | null;
+}
+
+export type WaitlistLinkTarget = 'customer' | 'vendor';
+
+export interface CreateWaitlistLinkRequest {
+  name: string;
+  /** Made from the name when left out. */
+  code?: string;
+  target: WaitlistLinkTarget;
+  note?: string;
+}
+
+export interface UpdateWaitlistLinkRequest {
+  code: string;
+  name?: string;
+  target?: WaitlistLinkTarget;
+  note?: string;
+  paused?: boolean;
 }
 
 /**
@@ -81,7 +111,15 @@ export function cleanRefCode(raw: string): string | null {
   return /^[a-z0-9][a-z0-9_-]{1,39}$/.test(code) ? code : null;
 }
 
-export const WAITLIST_LINK_BASE = 'https://www.qlozet.app/waitlist?ref=';
+/** The link to hand over: the shopper or the vendor waitlist, with the code. */
+export function waitlistLinkUrl(
+  code: string,
+  target: WaitlistLinkTarget = 'customer'
+): string {
+  return target === 'vendor'
+    ? `https://www.qlozet.app/vendor/waitlist?ref=${code}`
+    : `https://www.qlozet.app/waitlist?ref=${code}`;
+}
 
 export const waitlistApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
@@ -99,6 +137,27 @@ export const waitlistApiSlice = baseAPI.injectEndpoints({
       transformResponse: (res: ApiResponse<{ data: WaitlistLinkRow[] }>) =>
         res.data?.data ?? [],
       providesTags: ['Waitlist'],
+    }),
+
+    // Saves an influencer's link; needs Customers → Create. 409 on a taken code.
+    createWaitlistLink: builder.mutation<
+      { code: string },
+      CreateWaitlistLinkRequest
+    >({
+      query: (body) => ({ url: '/admin/waitlist/links', method: 'POST', body }),
+      transformResponse: (res: ApiResponse<{ data: { code: string } }>) =>
+        res.data?.data ?? (res.data as unknown as { code: string }),
+      invalidatesTags: ['Waitlist'],
+    }),
+
+    // Rename, retarget, note, or pause; needs Customers → Edit.
+    updateWaitlistLink: builder.mutation<unknown, UpdateWaitlistLinkRequest>({
+      query: ({ code, ...body }) => ({
+        url: `/admin/waitlist/links/${encodeURIComponent(code)}`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['Waitlist'],
     }),
 
     // Deletes every likely-bot entry; needs Customers → Delete.
@@ -126,6 +185,8 @@ export const waitlistApiSlice = baseAPI.injectEndpoints({
 export const {
   useGetWaitlistQuery,
   useGetWaitlistLinksQuery,
+  useCreateWaitlistLinkMutation,
+  useUpdateWaitlistLinkMutation,
   useLazyExportWaitlistQuery,
   useDeleteWaitlistBotsMutation,
 } = waitlistApiSlice;
