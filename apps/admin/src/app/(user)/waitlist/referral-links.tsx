@@ -253,8 +253,9 @@ export function ReferralLinks({
         <p className="text-sm text-grey3 dark:text-gray-400">
           Give each influencer their own link. Everyone who joins either
           waitlist or makes an account on the web through it is counted here,
-          for 30 days after they first open it. Sign-ups in the phone apps are
-          not counted yet.
+          for 30 days after they first open it. The copy button on each link
+          also gives its shop and store sign-up links. Sign-ups in the phone
+          apps are not counted yet.
         </p>
       </div>
 
