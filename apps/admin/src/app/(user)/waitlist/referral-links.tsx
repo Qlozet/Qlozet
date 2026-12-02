@@ -63,7 +63,9 @@ export function ReferralLinks({
         </h2>
         <p className="text-sm text-grey3 dark:text-gray-400">
           Give each influencer their own link. Everyone who joins the waitlist
-          through it is counted here, for 30 days after they first open it.
+          or makes an account on the web through it is counted here, for 30 days
+          after they first open it. Sign-ups in the phone apps are not counted
+          yet.
         </p>
       </div>
 
@@ -116,14 +118,14 @@ export function ReferralLinks({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="border-b text-xs uppercase tracking-wide text-grey3 dark:border-white/10">
                 <th className="py-2 pr-3 font-medium">Link</th>
-                <th className="py-2 pr-3 font-medium">People</th>
-                <th className="py-2 pr-3 font-medium">Shoppers</th>
-                <th className="py-2 pr-3 font-medium">Stores</th>
+                <th className="py-2 pr-3 font-medium">Waitlist</th>
                 <th className="py-2 pr-3 font-medium">Signed up</th>
+                <th className="py-2 pr-3 font-medium">Shopper accounts</th>
+                <th className="py-2 pr-3 font-medium">Store accounts</th>
                 <th className="py-2 pr-3 font-medium">Likely bots</th>
                 <th className="py-2 pr-3 font-medium">Last joined</th>
                 <th className="py-2 font-medium" />
@@ -144,17 +146,25 @@ export function ReferralLinks({
                     <td className="py-3 pr-3 font-medium text-grey-black dark:text-white">
                       {l.ref}
                     </td>
-                    <td className="py-3 pr-3 tabular-nums font-semibold">
-                      {l.people.toLocaleString()}
-                    </td>
                     <td className="py-3 pr-3 tabular-nums">
-                      {l.customers.toLocaleString()}
-                    </td>
-                    <td className="py-3 pr-3 tabular-nums">
-                      {l.vendors.toLocaleString()}
+                      <span className="font-semibold">
+                        {l.people.toLocaleString()}
+                      </span>
+                      {l.people > 0 && (
+                        <span className="block text-xs text-grey3">
+                          {l.customers.toLocaleString()} shoppers ·{' '}
+                          {l.vendors.toLocaleString()} stores
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 pr-3 tabular-nums">
                       {l.signed_up.toLocaleString()}
+                    </td>
+                    <td className="py-3 pr-3 tabular-nums font-semibold">
+                      {(l.shopper_accounts ?? 0).toLocaleString()}
+                    </td>
+                    <td className="py-3 pr-3 tabular-nums font-semibold">
+                      {(l.store_accounts ?? 0).toLocaleString()}
                     </td>
                     <td
                       className={cn(
