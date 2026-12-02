@@ -2,6 +2,7 @@
 // Handles all authentication-related API operations
 
 import { baseAPI } from '@/redux/api/base-api';
+import { currentRef } from '@/lib/ref';
 
 // Types
 export interface LoginRequest {
@@ -174,7 +175,8 @@ export const authApiSlice = baseAPI.injectEndpoints({
       query: (userData) => ({
         url: '/auth/register/vendor',
         method: 'POST',
-        body: userData,
+        // The influencer link they came in on, if any (lib/ref.ts).
+        body: { ...userData, ref: currentRef() },
       }),
     }),
 
