@@ -61,6 +61,9 @@ export interface WaitlistLinkRow {
   /** Entries from this link the bot rule left out of the counts. */
   likely_bots: number;
   last_joined: string | null;
+  /** Accounts made through this link on the web, waitlist or not. */
+  shopper_accounts: number;
+  store_accounts: number;
 }
 
 /**

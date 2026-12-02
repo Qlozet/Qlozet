@@ -4,6 +4,7 @@ import React from 'react';
 import { inter, poppins, roboto_mono } from './assets/fonts';
 import { Metadata, Viewport } from 'next';
 import { Providers } from '@/redux/provider';
+import { RefCapture } from '@/lib/ref-capture';
 import { rootMetadata, siteConfig } from '@/lib/seo';
 
 // Title/description/OG/Twitter/robots all live in src/lib/seo.ts.
@@ -43,6 +44,7 @@ export default function RootLayout({
             `,
           }}
         />
+        <RefCapture />
         <Providers>{children}</Providers>
       </body>
     </html>
