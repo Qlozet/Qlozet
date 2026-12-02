@@ -121,6 +121,31 @@ export function waitlistLinkUrl(
     : `https://www.qlozet.app/waitlist?ref=${code}`;
 }
 
+/**
+ * Every address an influencer can share for one code: their waitlist, and
+ * the shop and store sign-up pages (both sites keep ?ref= for 30 days).
+ */
+export function referralLinkOptions(
+  code: string,
+  target: WaitlistLinkTarget = 'customer'
+): { label: string; url: string }[] {
+  return [
+    {
+      label:
+        target === 'vendor' ? 'Store waitlist link' : 'Shopper waitlist link',
+      url: waitlistLinkUrl(code, target),
+    },
+    {
+      label: 'Shop sign-up link',
+      url: `https://shop.qlozet.app/auth/register?ref=${code}`,
+    },
+    {
+      label: 'Store sign-up link',
+      url: `https://vendor.qlozet.app/auth/sign-up?ref=${code}`,
+    },
+  ];
+}
+
 export const waitlistApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
     getWaitlist: builder.query<WaitlistPage, WaitlistParams>({

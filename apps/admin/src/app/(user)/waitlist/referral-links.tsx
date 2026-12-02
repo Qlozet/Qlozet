@@ -15,7 +15,15 @@ import { Input } from '@/components/ui/input';
 import { readApiError } from '@/redux/services/types';
 import { useConsoleAccess } from '@/lib/hooks/use-console-access';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   cleanRefCode,
+  referralLinkOptions,
   useCreateWaitlistLinkMutation,
   useGetWaitlistLinksQuery,
   useUpdateWaitlistLinkMutation,
@@ -282,7 +290,8 @@ export function ReferralLinks({
             <tbody>
               {links.map((l) => {
                 const on = active === l.ref;
-                const link = waitlistLinkUrl(l.ref, l.target);
+                const options = referralLinkOptions(l.ref, l.target);
+                const justCopied = options.some((o) => o.url === copied);
                 return (
                   <tr
                     key={l.ref}
@@ -366,16 +375,42 @@ export function ReferralLinks({
                     </td>
                     <td className="py-3">
                       <div className="flex justify-end gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => copy(link)}
-                          aria-label={`Copy the link for ${l.name ?? l.ref}`}
-                          title={link}
-                        >
-                          {copied === link ? <Check /> : <Copy />}
-                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Copy a link for ${l.name ?? l.ref}`}
+                              title="Copy a link"
+                            >
+                              {justCopied ? <Check /> : <Copy />}
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-80">
+                            <DropdownMenuLabel className="text-xs font-medium text-grey3">
+                              All count for {l.name ?? l.ref}
+                            </DropdownMenuLabel>
+                            {options.map((o) => (
+                              <DropdownMenuItem
+                                key={o.url}
+                                onClick={async () => {
+                                  if (await copy(o.url)) {
+                                    toast.success(`${o.label} copied.`);
+                                  }
+                                }}
+                                className="flex flex-col items-start gap-0.5"
+                              >
+                                <span className="text-sm font-medium">
+                                  {o.label}
+                                </span>
+                                <span className="w-full truncate font-mono text-[11px] text-grey3">
+                                  {o.url}
+                                </span>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                         {l.saved && canEdit && (
                           <Button
                             type="button"
