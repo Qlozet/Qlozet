@@ -4,6 +4,8 @@
 // they have since made an account. Totals cover the whole list; the table
 // follows the filter. "Download CSV" exports the current filter. Likely bots
 // (backend waitlist-bot.ts) are kept out of everything except their own view.
+// Referral links (influencers' ?ref= links) are counted in their own panel,
+// and "See people" filters the table to one link.
 
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -16,6 +18,7 @@ import {
   Store,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -30,6 +33,7 @@ import {
   useLazyExportWaitlistQuery,
   type WaitlistParams,
 } from '@/redux/services/waitlist/waitlist.api-slice';
+import { ReferralLinks } from './referral-links';
 
 const PAGE_SIZE = 25;
 type TypeFilter = NonNullable<WaitlistParams['type']>;
@@ -62,6 +66,7 @@ const formatDay = (iso: string | null) =>
 export default function WaitlistPage() {
   const [type, setType] = useState<TypeFilter>('all');
   const [bots, setBots] = useState(false);
+  const [ref, setRef] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [page, setPage] = useState(1);
@@ -79,6 +84,7 @@ export default function WaitlistPage() {
     type: bots ? 'all' : type,
     show,
     search: debounced || undefined,
+    ref: ref ?? undefined,
     page,
     size: PAGE_SIZE,
   });
@@ -100,6 +106,7 @@ export default function WaitlistPage() {
         type: bots ? 'all' : type,
         show,
         search: debounced || undefined,
+        ref: ref ?? undefined,
       }).unwrap();
       const url = URL.createObjectURL(
         new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -188,7 +195,32 @@ export default function WaitlistPage() {
         />
       </div>
 
+      <ReferralLinks
+        active={ref}
+        onPick={(r) => {
+          setRef(r);
+          setPage(1);
+        }}
+      />
+
       <section className="rounded-xl border bg-white p-4 custom-card-shadow dark:border-white/10 dark:bg-card lg:p-6">
+        {ref && (
+          <div className="mb-3 flex items-center gap-2 text-sm">
+            <span className="text-grey3">Showing people from the link</span>
+            <button
+              type="button"
+              onClick={() => {
+                setRef(null);
+                setPage(1);
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white"
+              aria-label={`Stop filtering by ${ref}`}
+            >
+              {ref}
+              <X className="size-3" />
+            </button>
+          </div>
+        )}
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             className="flex flex-wrap gap-2"
@@ -299,13 +331,13 @@ export default function WaitlistPage() {
           <p className="py-10 text-center text-sm text-grey3">
             {bots
               ? 'No likely bots.'
-              : debounced || type !== 'all'
+              : debounced || type !== 'all' || ref
                 ? 'Nobody matches this filter.'
                 : 'Nobody has joined the waitlist yet.'}
           </p>
         ) : (
           <div className={cn('overflow-x-auto', isFetching && 'opacity-60')}>
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[840px] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase tracking-wide text-grey3 dark:border-white/10">
                   <th className="py-2 pr-3 font-medium">Name</th>
@@ -314,6 +346,7 @@ export default function WaitlistPage() {
                   <th className="py-2 pr-3 font-medium">Joined as</th>
                   <th className="py-2 pr-3 font-medium">Business</th>
                   <th className="py-2 pr-3 font-medium">Joined</th>
+                  <th className="py-2 pr-3 font-medium">Link</th>
                   <th className="py-2 font-medium">Signed up</th>
                 </tr>
               </thead>
@@ -357,6 +390,7 @@ export default function WaitlistPage() {
                     <td className="py-3 pr-3 whitespace-nowrap">
                       {formatDay(r.createdAt)}
                     </td>
+                    <td className="py-3 pr-3 text-grey3">{r.ref || '—'}</td>
                     <td className="py-3">
                       {r.signed_up ? (
                         <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">

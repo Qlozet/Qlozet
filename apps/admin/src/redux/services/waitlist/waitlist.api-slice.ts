@@ -15,6 +15,8 @@ export interface WaitlistEntry {
   businessName: string | null;
   businessType: string | null;
   createdAt: string | null;
+  /** The referral link they came in on (?ref= on the landing site). */
+  ref?: string | null;
   /** They have since made an account of the same type with this email. */
   signed_up: boolean;
   /** Random-letter name or a dotted-up email (backend waitlist-bot.ts). */
@@ -42,9 +44,41 @@ export interface WaitlistParams {
   search?: string;
   /** 'people' (default) hides likely bots; 'bots' shows only them. */
   show?: 'people' | 'bots';
+  /** Only people from this referral link. */
+  ref?: string;
   page?: number;
   size?: number;
 }
+
+/** Sign-ups per referral link (backend GET /admin/waitlist/links). */
+export interface WaitlistLinkRow {
+  ref: string;
+  people: number;
+  customers: number;
+  vendors: number;
+  /** People from this link who have since made an account. */
+  signed_up: number;
+  /** Entries from this link the bot rule left out of the counts. */
+  likely_bots: number;
+  last_joined: string | null;
+}
+
+/**
+ * Same rule as the backend (waitlist-ref.ts) and the landing site: lower
+ * case letters, digits, - and _, 2 to 40 long. null when it can't be a code.
+ */
+export function cleanRefCode(raw: string): string | null {
+  const code = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9_-]/g, '')
+    .replace(/^[-_]+/, '')
+    .slice(0, 40);
+  return /^[a-z0-9][a-z0-9_-]{1,39}$/.test(code) ? code : null;
+}
+
+export const WAITLIST_LINK_BASE = 'https://www.qlozet.app/waitlist?ref=';
 
 export const waitlistApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
@@ -54,6 +88,13 @@ export const waitlistApiSlice = baseAPI.injectEndpoints({
         method: 'GET',
       }),
       transformResponse: (res: ApiResponse<WaitlistPage>) => res.data,
+      providesTags: ['Waitlist'],
+    }),
+
+    getWaitlistLinks: builder.query<WaitlistLinkRow[], void>({
+      query: () => ({ url: '/admin/waitlist/links', method: 'GET' }),
+      transformResponse: (res: ApiResponse<{ data: WaitlistLinkRow[] }>) =>
+        res.data?.data ?? [],
       providesTags: ['Waitlist'],
     }),
 
@@ -67,7 +108,7 @@ export const waitlistApiSlice = baseAPI.injectEndpoints({
     // The same filter as a CSV file; the page turns the text into a download.
     exportWaitlist: builder.query<
       string,
-      Pick<WaitlistParams, 'type' | 'search' | 'show'>
+      Pick<WaitlistParams, 'type' | 'search' | 'show' | 'ref'>
     >({
       query: (params) => ({
         url: `/admin/waitlist/export${buildQueryString({ ...params })}`,
@@ -81,6 +122,7 @@ export const waitlistApiSlice = baseAPI.injectEndpoints({
 
 export const {
   useGetWaitlistQuery,
+  useGetWaitlistLinksQuery,
   useLazyExportWaitlistQuery,
   useDeleteWaitlistBotsMutation,
 } = waitlistApiSlice;
