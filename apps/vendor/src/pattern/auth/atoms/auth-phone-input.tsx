@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import {
   Control,
   ControllerRenderProps,
@@ -45,6 +45,8 @@ interface AuthPhoneInputProps<
   description?: string;
 }
 
+const noopSubscribe = () => () => {};
+
 function PhoneBox({
   field,
   placeholder,
@@ -60,6 +62,15 @@ function PhoneBox({
   const [chosen, setChosen] = useState(() => splitPhone(value).iso);
   const { iso, local } = splitPhone(value, chosen);
   const country = countryOf(iso);
+  // The full list's names and order come from the runtime's locale data,
+  // which differs between the server and the browser: rendering it on the
+  // server made the page fail to hydrate. The common list renders
+  // everywhere; the rest is added once in the browser.
+  const inBrowser = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
 
   const commit = (nextIso: string, nextLocal: string) => {
     setChosen(nextIso as typeof chosen);
@@ -70,7 +81,7 @@ function PhoneBox({
     <div className="flex gap-2">
       {/* The native select does the picking (type-ahead, the phone's own
           list); the chip on top just shows the flag and code compactly. */}
-      <div className="relative h-12 shrink-0">
+      <div className="relative h-10 shrink-0 lg:h-[50px]">
         <div
           aria-hidden
           className="flex h-full items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-sm text-foreground dark:bg-card"
@@ -93,13 +104,15 @@ function PhoneBox({
               </option>
             ))}
           </optgroup>
-          <optgroup label="All countries">
-            {OTHER_COUNTRIES.map((c) => (
-              <option key={c.iso} value={c.iso}>
-                {c.flag} {c.name} ({c.dial})
-              </option>
-            ))}
-          </optgroup>
+          {inBrowser && (
+            <optgroup label="All countries">
+              {OTHER_COUNTRIES.map((c) => (
+                <option key={c.iso} value={c.iso}>
+                  {c.flag} {c.name} ({c.dial})
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </div>
       <Input
@@ -115,7 +128,7 @@ function PhoneBox({
         }}
         onBlur={field.onBlur}
         name={field.name}
-        className="flex-1"
+        className="h-10 flex-1 lg:h-[50px]"
       />
     </div>
   );
