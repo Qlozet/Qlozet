@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Logo from '@/components/Logo';
 import signupImage from '@/public/assets/image/Auth-image.png';
-import AuthMobileOverlayImg from '@/public/assets/image/auth-mobile-overlay-img.png';
+import mobileStrip from '@/public/assets/image/auth-mobile-strip.png';
 import {
   AuthAlertWidget,
   AuthAlertWidgetProps,
@@ -31,29 +31,33 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 }) => {
   return (
     <section
-      className={`relative h-dvh w-full min-w-0 overflow-y-auto bg-[rgba(0,0,0,.7)] lg:bg-accent dark:lg:bg-background ${className}`}
+      className={`relative h-dvh w-full min-w-0 overflow-y-auto bg-accent dark:bg-background ${className}`}
     >
-      {/* Mobile Background Overlay — fixed to the viewport so it stays in place while the content scrolls */}
-      <div className="fixed inset-0 -z-10 lg:hidden">
-        <Image
-          src={AuthMobileOverlayImg}
-          alt="overlay image"
-          fill
-          priority
-          className="object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-[rgba(0,0,0,.7)]" />
-      </div>
-
-      {/* Centering wrapper: centers content when it fits, scrolls from the top when it doesn't */}
-      <div className="flex min-h-full w-full flex-col items-center justify-start px-4 py-8 lg:flex-row lg:items-center lg:justify-center lg:gap-10 lg:px-[42px] lg:py-[75px]">
-        {/* Mobile Logo */}
-        <div className="mb-6 lg:hidden">
-          <Logo />
+      {/* Phones: light page, logo, a strip of store photos, then the form.
+          Desktop: the form beside the large photo grid. */}
+      <div className="flex min-h-full w-full flex-col items-center justify-start px-5 pb-10 pt-7 lg:flex-row lg:items-center lg:justify-center lg:gap-10 lg:px-[42px] lg:py-[75px]">
+        {/* Phone header */}
+        <div className="mb-7 flex w-full max-w-[424px] flex-col gap-6 lg:hidden">
+          <div className="dark:hidden">
+            <Logo brown={true} />
+          </div>
+          <div className="hidden dark:block">
+            <Logo white={true} />
+          </div>
+          {showImage && (
+            <Image
+              src={mobileStrip}
+              alt=""
+              aria-hidden
+              priority
+              sizes="(max-width: 480px) 100vw, 424px"
+              className="h-auto w-full"
+            />
+          )}
         </div>
 
         {/* Form Container */}
-        <div className="w-full max-w-[424px] rounded-[12px] bg-accent dark:bg-card px-5 py-12 lg:bg-transparent dark:lg:bg-transparent lg:p-0">
+        <div className="w-full max-w-[424px]">
           {/* Desktop Logo */}
           <div className="mb-8 hidden lg:block">
             <div className="dark:hidden">
@@ -73,8 +77,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           </If>
 
           {/* Title Section */}
-          <div className="mb-8">
-            <h1 className="text-[2rem] font-medium font-poppins text-primary dark:text-white mb-2">
+          <div className="mb-6 lg:mb-8">
+            <h1 className="text-[1.65rem] leading-tight lg:text-[2rem] lg:leading-normal font-medium font-poppins text-primary dark:text-white mb-2">
               {title}
             </h1>
             {subtitle && (
