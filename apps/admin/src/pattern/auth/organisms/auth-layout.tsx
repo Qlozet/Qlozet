@@ -102,7 +102,7 @@ export const AuthLayout = ({
         {showImage && (
           <div className="relative hidden h-[810px] w-full max-w-[878px] flex-1 lg:block">
             <Image
-              src="/assets/image/Auth-image.png"
+              src="/assets/image/auth-stores.png"
               alt=""
               aria-hidden
               fill
