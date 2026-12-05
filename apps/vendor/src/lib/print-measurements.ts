@@ -8,6 +8,7 @@ import {
   measurementLabel,
 } from './measurement-labels';
 import type { GarmentNote } from './garment-check';
+import { EASE_NOTE } from './measurement-labels';
 
 export interface PrintableMeasurements {
   orderReference: string;
@@ -106,7 +107,7 @@ export function printMeasurementSheet(p: PrintableMeasurements): boolean {
   @media print { body { margin: 12mm; } }
 </style></head><body>
 <h1>Measurements for order ${esc(p.orderReference)}</h1>
-<p class="sub">Body measurements, locked when the customer ordered. Add your own ease.</p>
+<p class="sub">Locked when the customer ordered. ${esc(EASE_NOTE)}</p>
 <ul>${facts}</ul>
 ${garment}
 <table><thead><tr><th>Measurement</th><th class="num">cm</th><th class="num">in</th></tr></thead>

@@ -413,6 +413,10 @@ export const OrderDetailsDrawer = create<OrderDetailsDrawerProps>(
                         single heading cannot sit inside several boxes - so
                         each box carries its own, with the Set row below
                         telling them apart. */}
+                    <p className="text-xs text-muted-foreground">
+                      Body size, no ease added. Add your own allowance for the
+                      fit.
+                    </p>
                     {measurementItemGroups.length > 0 ? (
                       /* Different bodies in one order — one panel per garment. */
                       measurementItemGroups.map((group, gi) => (
