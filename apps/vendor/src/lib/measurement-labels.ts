@@ -52,6 +52,13 @@ export const MEASUREMENT_LABELS: Record<string, string> = {
   ankle: 'Ankle',
 };
 
+/**
+ * Customer measurements are the body, taken close to the skin. Shown wherever
+ * a tailor reads them, so nobody cuts to them as if ease were already in.
+ */
+export const EASE_NOTE =
+  'Body size, no ease added. Add your own allowance for the fit.';
+
 /** Where the tape goes. Shown on hover, and on the printed sheet. */
 export const MEASUREMENT_DEFINITIONS: Record<string, string> = {
   chest: 'Around the fullest part of the chest, tape level.',

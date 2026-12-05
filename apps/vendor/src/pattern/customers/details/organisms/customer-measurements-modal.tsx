@@ -33,7 +33,7 @@ import {
   toRows,
   type Unit,
 } from '../molecules/measurement-panel';
-import { MEASUREMENT_METHOD } from '@/lib/measurement-labels';
+import { EASE_NOTE, MEASUREMENT_METHOD } from '@/lib/measurement-labels';
 
 const formatDate = (iso?: string | null): string => {
   if (!iso) return '';
@@ -109,6 +109,9 @@ export const CustomerMeasurementsModal = create<CustomerMeasurementsModalProps>(
                   {name}
                 </p>
               )}
+              <p className="text-left text-xs text-muted-foreground">
+                {EASE_NOTE}
+              </p>
             </SheetHeader>
 
             <OverlayScroll className="min-h-0 flex-1">

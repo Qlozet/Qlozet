@@ -19,6 +19,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
+  EASE_NOTE,
   FIT_PREFERENCE_LABEL,
   MEASUREMENT_DEFINITIONS,
   MEASUREMENT_METHOD,
@@ -645,6 +646,7 @@ export const ItemBodyMeasurements = ({
         </div>
         <UnitSwitch unit={unit} onChange={setUnit} small />
       </div>
+      <EaseNote />
       <ProvenanceLine p={shown} />
       <MeasurementGrid
         measurements={shown.measurements}
@@ -671,6 +673,11 @@ export const ItemBodyMeasurements = ({
     </div>
   );
 };
+
+/** The numbers are the body: the tailor adds the ease for the fit. */
+const EaseNote = () => (
+  <p className="text-xs text-grey3 dark:text-gray-400">{EASE_NOTE}</p>
+);
 
 export const OrderMeasurementsCard = ({
   reference,
@@ -736,6 +743,7 @@ export const OrderMeasurementsCard = ({
         </h3>
         <UnitSwitch unit={unit} onChange={setUnit} />
       </div>
+      <EaseNote />
 
       {perGarment ? (
         /* Different bodies in one order — one block per garment. */

@@ -108,6 +108,10 @@ export const CustomerMeasurementsDrawer =
                   {customerName}
                 </p>
               )}
+              {/* Same note the tailor sees (vendor lib/measurement-labels EASE_NOTE). */}
+              <p className="text-left text-xs text-muted-foreground">
+                Body size, no ease added. Add your own allowance for the fit.
+              </p>
             </SheetHeader>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
