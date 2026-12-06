@@ -80,6 +80,7 @@ export interface PlatformSettings {
   default_turnaround_days?: number;
   /** Unanswered return requests are approved after this many days (0 = never). */
   return_auto_approve_days?: number;
+  return_send_back_cap?: number;
 
   // Product image rules (enforced by the upload endpoints)
   product_image_min_short_edge: number;

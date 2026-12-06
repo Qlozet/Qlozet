@@ -38,6 +38,7 @@ const SETTINGS: PlatformSettings = {
   abandon_after_days: 7,
   default_turnaround_days: 3,
   return_auto_approve_days: 3,
+  return_send_back_cap: 5000,
   low_stock_threshold: 5,
   low_fabric_yards: 0,
   product_image_min_short_edge: 800,
