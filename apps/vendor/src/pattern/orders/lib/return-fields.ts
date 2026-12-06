@@ -41,7 +41,7 @@ export const returnStatusBadge = (status: string): StatusBadge => {
       className: 'bg-[#FEF6E7] text-[#DD900D]',
     },
     vendor_approved: {
-      label: 'Approved · on its way back',
+      label: 'Approved · customer to send it',
       className: 'bg-[#E7F0FA] text-[#3387CC]',
     },
     return_shipped: {

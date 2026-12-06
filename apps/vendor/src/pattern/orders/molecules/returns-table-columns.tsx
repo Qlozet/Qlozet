@@ -108,29 +108,69 @@ export const createReturnsColumns = (
   {
     id: 'refund',
     header: 'Refund',
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap text-sm text-gray-600 dark:text-muted-foreground">
-        {typeof row.original.refund_amount === 'number'
-          ? formatNaira(row.original.refund_amount)
-          : '—'}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const r = row.original;
+      const delivery =
+        (r.delivery_refund?.parcel ?? 0) + (r.delivery_refund?.sent_back ?? 0);
+      return (
+        <div className="flex flex-col">
+          <span className="whitespace-nowrap text-sm text-gray-600 dark:text-muted-foreground">
+            {typeof r.refund_amount === 'number'
+              ? formatNaira(r.refund_amount)
+              : '—'}
+          </span>
+          {delivery > 0 ? (
+            <span className="whitespace-nowrap text-xs text-gray-500 dark:text-muted-foreground">
+              incl. {formatNaira(delivery)} delivery
+            </span>
+          ) : null}
+        </div>
+      );
+    },
     enableSorting: false,
   },
   {
     id: 'status',
     header: 'Status',
     cell: ({ row }) => {
-      const badge = returnStatusBadge(readReturnStatus(row.original));
+      const r = row.original;
+      const badge = returnStatusBadge(readReturnStatus(r));
+      const cost =
+        typeof r.return_shipping_fee === 'number' ? r.return_shipping_fee : 0;
       return (
-        <span
-          className={cn(
-            'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium',
-            badge.className
-          )}
-        >
-          {badge.label}
-        </span>
+        <div className="flex flex-col items-start gap-1">
+          <span
+            className={cn(
+              'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium',
+              badge.className
+            )}
+          >
+            {badge.label}
+          </span>
+          {r.return_tracking_number ? (
+            <span className="text-xs text-gray-500 dark:text-muted-foreground">
+              Tracking: {r.return_tracking_number}
+            </span>
+          ) : null}
+          {cost > 0 ? (
+            <span className="text-xs text-gray-500 dark:text-muted-foreground">
+              Sent back for {formatNaira(cost)}
+              {r.return_receipt_url ? (
+                <>
+                  {' · '}
+                  <a
+                    href={r.return_receipt_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                  >
+                    Receipt
+                  </a>
+                </>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
       );
     },
     enableSorting: false,

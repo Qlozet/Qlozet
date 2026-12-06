@@ -362,6 +362,14 @@ export const SETTINGS_TABS: SettingsTab[] = [
             step: 1,
             integer: true,
           },
+          {
+            key: 'return_send_back_cap',
+            label: 'Most refunded for sending a return back',
+            help: 'When the store sent the wrong item, or it arrived damaged or not as described, the customer gets back the parcel delivery and what they paid to send it back, up to this amount. The store pays. 0 refunds only the parcel delivery.',
+            ...NAIRA,
+            max: 100000,
+            integer: true,
+          },
         ],
       },
       {

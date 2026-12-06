@@ -26,6 +26,13 @@ export interface ReturnRequest {
   vendor_rejection_reason?: string;
   /** Approved by the platform because it was not answered in time. */
   auto_approved?: boolean;
+  /** Set when the customer says they've sent it back. */
+  return_tracking_number?: string | null;
+  /** What they paid to send it back; refunded (capped) when the store got it wrong. */
+  return_shipping_fee?: number;
+  return_receipt_url?: string | null;
+  /** Delivery refunded with the items, taken from the store's balance. */
+  delivery_refund?: { parcel?: number; sent_back?: number };
   customer?: {
     _id?: string;
     username?: string;
