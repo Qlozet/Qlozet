@@ -6,7 +6,16 @@ import { Check, ChevronRight, Circle } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+// Non-modal by default. A modal menu puts `pointer-events: none` on <body>;
+// when one of its items opens a Dialog and that dialog is cancelled, Radix
+// can leave the lock behind and the whole page stops responding until a
+// hard refresh. Pass modal to opt back in.
+const DropdownMenu = ({
+  modal = false,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => (
+  <DropdownMenuPrimitive.Root modal={modal} {...props} />
+);
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
