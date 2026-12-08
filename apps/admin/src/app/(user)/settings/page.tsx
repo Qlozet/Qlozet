@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useMemo, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { SettingsTemplate } from '@/pattern/settings/templates/settings-template';
 import {
@@ -46,7 +46,6 @@ const stampOf = (settings: PlatformSettings): string =>
 // leave a just-saved tab still claiming unsaved changes, and a Discard clicked
 // in that window would revert to the pre-save value.
 const SettingsPageContent = () => {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -103,9 +102,13 @@ const SettingsPageContent = () => {
     (label: string) => {
       const params = new URLSearchParams(searchParams.toString());
       params.set(SETTINGS_TAB_PARAM, slugForTab(label));
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+      // Native pushState, not router.push: on Next 16.2 a push that only
+      // changes the query on the same route can hang without committing,
+      // leaving the tabs dead until a hard refresh. Next syncs pushState
+      // into its router, so useSearchParams and the back button still work.
+      window.history.pushState(null, '', `${pathname}?${params.toString()}`);
     },
-    [pathname, router, searchParams]
+    [pathname, searchParams]
   );
 
   const tabKeys = useMemo(() => fieldKeysForTab(activeTab), [activeTab]);
