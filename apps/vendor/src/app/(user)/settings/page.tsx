@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useCallback } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { SettingsTemplate } from '@/pattern/settings/templates/settings-template';
 import {
   SETTINGS_TAB_PARAM,
@@ -16,7 +16,6 @@ import { selectActiveBusiness } from '@/redux/slices/auth-slice';
 // The active section lives in the URL (`/settings?tab=warehouses`) so it
 // survives reloads, can be linked to, and responds to the back button.
 const SettingsPageContent: React.FC = () => {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -37,9 +36,14 @@ const SettingsPageContent: React.FC = () => {
     (label: string) => {
       const params = new URLSearchParams(searchParams.toString());
       params.set(SETTINGS_TAB_PARAM, slugForTab(label));
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+      // Native pushState, not router.push: on Next 16.2 a push that only
+      // changes the query on the same route can hang without committing,
+      // and every tab click after it is dead until a hard refresh. Next
+      // syncs pushState into its router, so useSearchParams still follows
+      // the URL and the back button still steps through tabs.
+      window.history.pushState(null, '', `${pathname}?${params.toString()}`);
     },
-    [pathname, router, searchParams]
+    [pathname, searchParams]
   );
 
   const settingNav = visibleSettingsTabs(isOwner).map((tab) => ({
