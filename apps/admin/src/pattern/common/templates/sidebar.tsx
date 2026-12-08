@@ -64,6 +64,7 @@ const ENABLED_ROUTES: string[] = [
   APP_ROUTES.waitlist,
   APP_ROUTES.measurements,
   APP_ROUTES.admin,
+  APP_ROUTES.activity,
   APP_ROUTES.orders,
   APP_ROUTES.disputes,
   APP_ROUTES.productsCloth,
