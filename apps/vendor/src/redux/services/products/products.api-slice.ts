@@ -322,9 +322,12 @@ export const productsApiSlice = baseAPI.injectEndpoints({
     }),
 
     // Get single product by ID
+    // The store's own listing, live or not. /products/:id is the shop view
+    // and 404s drafts and listings in review, which left the edit forms
+    // (fabric, accessory, clothing) and the product page empty.
     getProduct: builder.query<Product, string>({
       query: (id) => ({
-        url: `/products/${id}`,
+        url: `/products/${id}/manage`,
         method: 'GET',
       }),
       providesTags: ['Product', 'Products'],
