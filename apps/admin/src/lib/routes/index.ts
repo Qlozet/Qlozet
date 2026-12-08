@@ -30,6 +30,7 @@ export const APP_ROUTES = {
   staticPage: '/static-page',
   marketing: '/marketing',
   admin: '/admin',
+  activity: '/activity',
   adminManageRoles: '/admin/manage-roles',
   payment: '/payment',
   notifications: '/notifications',

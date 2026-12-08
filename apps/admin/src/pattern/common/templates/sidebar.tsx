@@ -22,6 +22,7 @@ import { TemplatesNavIcon } from '../atoms/nav-icons/templates-nav-icon';
 // import { StaticPageNavIcon } from '../atoms/nav-icons/static-page-nav-icon';
 // import { MarketingNavIcon } from '../atoms/nav-icons/marketing-nav-icon';
 import { AdminNavIcon } from '../atoms/nav-icons/admin-nav-icon';
+import { ActivityNavIcon } from '../atoms/nav-icons/activity-nav-icon';
 // import { PaymentNavIcon } from '../atoms/nav-icons/payment-nav-icon';
 import { DisputesNavIcon } from '../atoms/nav-icons/disputes-nav-icon';
 import { NotificationsNavIcon } from '../atoms/nav-icons/notifications-nav-icon';
@@ -223,6 +224,12 @@ export const SidebarNav = ({
       icon: AdminNavIcon,
       label: 'Admin',
       href: APP_ROUTES.admin,
+      resource: 'admin-management',
+    },
+    {
+      icon: ActivityNavIcon,
+      label: 'Activity',
+      href: APP_ROUTES.activity,
       resource: 'admin-management',
     },
     {
