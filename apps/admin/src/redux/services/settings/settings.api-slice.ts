@@ -177,6 +177,36 @@ export interface PlatformSettings {
  */
 export type UpdatePlatformSettingsRequest = Partial<PlatformSettings>;
 
+/** One setting a save changed (backend platform/settings-diff.ts). */
+export interface SettingsHistoryChange {
+  /** Top-level key, or a dotted path for nested values (token_price.ngn.amount). */
+  key: string;
+  from: unknown;
+  to: unknown;
+}
+
+/** One save, newest first in GET /admin/settings/history. */
+export interface SettingsHistoryEntry {
+  id: string;
+  at: string;
+  by: { id: string | null; name: string; email: string | null };
+  source: 'settings' | 'token_price_refresh';
+  changes: SettingsHistoryChange[];
+}
+
+export interface SettingsHistoryPage {
+  items: SettingsHistoryEntry[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface SettingsHistoryRequest {
+  /** Only entries touching these settings (nested paths included). */
+  keys?: string[];
+  limit?: number;
+}
+
 export const settingsApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
     // Current platform settings. The backend seeds a document on first read,
@@ -198,6 +228,23 @@ export const settingsApiSlice = baseAPI.injectEndpoints({
       query: () => ({
         url: '/admin/settings/listing-review-impact',
         method: 'GET',
+      }),
+      providesTags: ['PlatformSettings'],
+    }),
+
+    // Who changed what and when. Tagged with the settings, so every save
+    // (and token price refresh) re-reads it.
+    getSettingsHistory: builder.query<
+      ApiResponse<SettingsHistoryPage>,
+      SettingsHistoryRequest
+    >({
+      query: ({ keys, limit = 20 }) => ({
+        url: '/admin/settings/history',
+        method: 'GET',
+        params: {
+          ...(keys?.length ? { keys: keys.join(',') } : {}),
+          limit,
+        },
       }),
       providesTags: ['PlatformSettings'],
     }),
@@ -228,6 +275,7 @@ export const settingsApiSlice = baseAPI.injectEndpoints({
 
 export const {
   useGetPlatformSettingsQuery,
+  useGetSettingsHistoryQuery,
   useGetListingReviewImpactQuery,
   useUpdatePlatformSettingsMutation,
   useRefreshTokenPriceMutation,

@@ -3,10 +3,11 @@
 // Settings Content - Organism
 // The active tab's sections. Everything is rendered from the catalogue except
 // the token packs, which are a list with their own Save and sit at the top of
-// the AI tab. (Purchases are priced from the packs now, not a per-token price,
+// the AI tab. Under the tab's description: who last changed it, and its history.
+// (Purchases are priced from the packs now, not a per-token price,
 // so the old token-price card is no longer shown.)
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AI_TOKENS_TAB_SLUG,
   fieldKeysForTab,
@@ -22,6 +23,9 @@ import { SettingsTabActions } from '../molecules/settings-tab-actions';
 import { TokenPacksCard } from './token-packs-card';
 import { ListingReviewNotice } from '../molecules/listing-review-notice';
 import { VendorVerificationNotice } from '../molecules/vendor-verification-notice';
+import { SettingsLastChanged } from '../molecules/settings-last-changed';
+import { SettingsHistorySheet } from './settings-history-sheet';
+import { historyKeysForTab } from '../lib/settings-history';
 import type { TokenPrice } from '@/redux/services/settings/settings.api-slice';
 
 interface SettingsContentProps {
@@ -65,9 +69,26 @@ export const SettingsContent = ({
   // only covers edits that already existed when it was clicked.
   const isLocked = Boolean(isSaving || isRefreshing);
 
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const historyKeys = useMemo(() => historyKeysForTab(tab), [tab]);
+
   return (
     <div className="space-y-5">
-      <p className="text-sm text-grey3 dark:text-gray-400">{tab.description}</p>
+      <div className="space-y-2">
+        <p className="text-sm text-grey3 dark:text-gray-400">
+          {tab.description}
+        </p>
+        <SettingsLastChanged
+          keys={historyKeys}
+          onOpenHistory={() => setHistoryOpen(true)}
+        />
+      </div>
+
+      <SettingsHistorySheet
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        tab={tab}
+      />
 
       {tab.slug === AI_TOKENS_TAB_SLUG && <TokenPacksCard />}
 
