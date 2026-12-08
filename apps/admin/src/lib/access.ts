@@ -60,6 +60,9 @@ const ROUTE_RESOURCES: [prefix: string, resource: ConsoleResource][] = [
   ['/orders', 'orders'],
   ['/disputes', 'orders'],
   ['/admin', 'admin-management'],
+  // Shows what every staff member did, so it sits with staff management
+  // (backend: /admin/activity → admin-management).
+  ['/activity', 'admin-management'],
   ['/support', 'tickets'],
   ['/help-center', 'blogs'],
   ['/wallet', 'payments'],
