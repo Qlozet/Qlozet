@@ -191,21 +191,30 @@ export const ProfileContent: React.FC<ProfileContentProps> = () => {
       }
       if (socialChanged) detailsPatch.social_links = nextSocial;
 
-      const requests = [
-        ...(Object.keys(addressPatch).length
-          ? [updateBusiness(addressPatch).unwrap()]
-          : []),
-        ...(Object.keys(detailsPatch).length
-          ? [updateBusinessDetails(detailsPatch).unwrap()]
-          : []),
-      ];
-
-      if (!requests.length) {
+      const hasAddress = Object.keys(addressPatch).length > 0;
+      const hasDetails = Object.keys(detailsPatch).length > 0;
+      if (!hasAddress && !hasDetails) {
         toast.info('No changes to save');
         return false;
       }
 
-      await Promise.all(requests);
+      // Details first, then the address: the courier checks the address with
+      // the store's email and phone, so a new store's email has to be saved
+      // before it (in parallel, the check saw no email and failed).
+      if (hasDetails) await updateBusinessDetails(detailsPatch).unwrap();
+      if (hasAddress) {
+        try {
+          await updateBusiness(addressPatch).unwrap();
+        } catch (error: any) {
+          // The rest is saved; say it is only the address that needs another look.
+          toast.error(
+            hasDetails
+              ? `Store details saved, but not the address. ${readApiError(error, 'Check the address and save again.')}`
+              : readApiError(error, 'Could not save the address')
+          );
+          return false;
+        }
+      }
       toast.success('Store profile saved');
       return true;
     } catch (error: any) {
