@@ -15,6 +15,7 @@ import {
   Printer,
   Ruler,
   Scissors,
+  Shirt,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -29,12 +30,14 @@ import { printMeasurementSheet } from '@/lib/print-measurements';
 import {
   askDraft,
   askKeysFor,
+  fitNoteLine,
   garmentNote,
   type MeasurementCheck,
 } from '@/lib/garment-check';
 import {
   useAskMeasurementQuestionMutation,
   useGetOrderMeasurementsQuery,
+  type FitNote,
   type MeasurementQuestion,
 } from '@/redux/services/orders/orders.api-slice';
 import { readApiError } from '@/redux/services/types';
@@ -90,6 +93,7 @@ interface Provenance {
   updated_by_customer_at?: string | null;
   body_type?: string | null;
   fit_preferences?: string[];
+  fit_notes?: FitNote[];
 }
 
 const verifyKeysOf = (meta?: TailoringMeta | null): string[] =>
@@ -204,6 +208,42 @@ const ProvenanceLine = ({ p }: { p: Provenance }) => {
           · Likes a {fits.join(', ').toLowerCase()} fit
         </span>
       )}
+    </div>
+  );
+};
+
+/**
+ * What the customer told us about earlier pieces made to these measurements,
+ * frozen with the order. Hidden when there's nothing to say.
+ */
+const FitNotes = ({ notes }: { notes?: FitNote[] }) => {
+  if (!notes?.length) return null;
+  return (
+    <div className="space-y-1 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 text-xs dark:border-sky-800/50 dark:bg-sky-950/20">
+      <p className="flex items-center gap-1.5 font-semibold text-grey-black dark:text-white">
+        <Shirt className="size-3.5 text-sky-700 dark:text-sky-300" />
+        How earlier pieces fit
+      </p>
+      <ul className="space-y-0.5 text-grey-black dark:text-white">
+        {notes.map((n) => {
+          const line = fitNoteLine(n);
+          return (
+            <li key={n.area}>
+              {line.text}
+              {line.context && (
+                <span className="text-grey3 dark:text-gray-400">
+                  {' '}
+                  ({line.context})
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-grey3 dark:text-gray-400">
+        From the customer after earlier orders. Allow for it in the cut; the
+        measurements above are unchanged.
+      </p>
     </div>
   );
 };
@@ -486,6 +526,7 @@ const MeasurementActions = ({
       ),
       verifyKeys: verifyKeysOf(provenance.tailoring_meta),
       garmentNote: garmentNote(check),
+      fitNotes: (provenance.fit_notes ?? []).map(fitNoteLine),
     });
     if (!ok) toast.error('Allow pop-ups for this site to print the sheet.');
   };
@@ -648,6 +689,7 @@ export const ItemBodyMeasurements = ({
       </div>
       <EaseNote />
       <ProvenanceLine p={shown} />
+      <FitNotes notes={shown.fit_notes} />
       <MeasurementGrid
         measurements={shown.measurements}
         fromUnit={(shown.unit as 'cm' | 'inch') ?? 'cm'}
@@ -762,6 +804,7 @@ export const OrderMeasurementsCard = ({
                 <LockedBadge />
               </div>
               <ProvenanceLine p={item} />
+              <FitNotes notes={item.fit_notes} />
               <MeasurementGrid
                 measurements={item.measurements}
                 fromUnit={item.unit ?? 'cm'}
@@ -799,6 +842,7 @@ export const OrderMeasurementsCard = ({
             )}
           </div>
           <ProvenanceLine p={data} />
+          <FitNotes notes={data.fit_notes} />
 
           <MeasurementGrid
             measurements={data.measurements}

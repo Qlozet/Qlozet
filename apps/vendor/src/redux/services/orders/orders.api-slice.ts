@@ -817,6 +817,18 @@ export interface MeasurementProvenance {
   updated_by_customer_at?: string | null;
   body_type?: string | null;
   fit_preferences?: string[];
+  /** How earlier pieces made to this set fit, as the customer told us. */
+  fit_notes?: FitNote[];
+}
+
+/** One area an earlier piece was off, kept on the set (backend fit-notes.ts). */
+export interface FitNote {
+  area: string;
+  problem: string;
+  /** The garment it was about, when known. */
+  garment?: string | null;
+  order_reference?: string | null;
+  created_at?: string | null;
 }
 
 export interface OrderItemMeasurements extends MeasurementProvenance {
@@ -861,6 +873,7 @@ export interface OrderMeasurements {
   updated_by_customer_at?: string | null;
   body_type?: string | null;
   fit_preferences?: string[];
+  fit_notes?: FitNote[];
 }
 
 export const {
