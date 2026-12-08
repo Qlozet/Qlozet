@@ -234,6 +234,31 @@ const LENGTH_AREA_WORDS: Record<string, string> = {
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * A fit note as one line for the tailor: "Sleeves too long (on an agbada
+ * or kaftan, Nov 2026)". Notes are what the customer said about EARLIER
+ * pieces made to this set; they change the cut, never the numbers.
+ */
+export function fitNoteLine(note: {
+  area: string;
+  problem: string;
+  garment?: string | null;
+  created_at?: string | null;
+}): { text: string; context: string | null } {
+  const when = note.created_at
+    ? new Date(note.created_at).toLocaleDateString('en-GB', {
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
+  const label = note.garment ? garmentLabel(note.garment) : null;
+  const on = label
+    ? `on ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}`
+    : null;
+  const context = [on, when].filter(Boolean).join(', ') || null;
+  return { text: fitIssueSentence(note), context };
+}
+
 /** One issue in plain words: "Tight at the chest", "Sleeves too long". */
 export function fitIssueSentence({ area, problem }: FitIssue): string {
   if (LENGTH_AREA_WORDS[area]) {
