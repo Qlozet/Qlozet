@@ -61,6 +61,13 @@ export interface SettingsFieldSpec {
   step?: number;
   /** Rejects a fractional value — days, hours and unit counts are whole. */
   integer?: boolean;
+  /**
+   * A number that may be left empty: empty saves null, which the backend reads
+   * as "use the fallback" (named in `placeholder`). Otherwise empty is an error.
+   */
+  optional?: boolean;
+  /** Shown in an empty field; says what an empty optional field means. */
+  placeholder?: string;
   options?: SettingsFieldOption[];
   /**
    * The field only bites while a sibling holds this value. It stays editable
@@ -607,6 +614,14 @@ export const SETTINGS_TABS: SettingsTab[] = [
             label: 'Edit garment',
             help: 'Editing a generated garment.',
             ...TOKENS,
+          },
+          {
+            key: 'back_view_token_price',
+            label: 'Back view',
+            help: 'Turning a design round to see its back. Leave empty to charge the edit price; 0 makes it free.',
+            ...TOKENS,
+            optional: true,
+            placeholder: 'Edit price',
           },
           {
             key: 'run_prediction_token_price',

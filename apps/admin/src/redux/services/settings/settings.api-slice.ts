@@ -124,6 +124,8 @@ export interface PlatformSettings {
   analyze_reference_token_price: number;
   /** Tokens a store pays per custom-style sketch. Optional: older backends don't return it. */
   style_sketch_token_price?: number;
+  /** Tokens for a back view. null/absent = the edit price. */
+  back_view_token_price?: number | null;
   ai_ask_requires_auth: boolean;
 
   // Token rewards (0 = off). Optional because backends deployed before the
