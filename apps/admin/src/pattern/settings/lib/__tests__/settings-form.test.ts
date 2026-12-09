@@ -54,6 +54,7 @@ const SETTINGS: PlatformSettings = {
   run_prediction_token_price: 45,
   ai_ask_token_price: 0,
   analyze_reference_token_price: 10,
+  style_sketch_token_price: 10,
   ai_ask_requires_auth: false,
   updatedAt: '2026-08-27T02:00:00Z',
 };
@@ -243,5 +244,32 @@ describe('per-tab scoping', () => {
         },
       }
     );
+  });
+});
+
+describe('an optional price (back view)', () => {
+  it('reads an unset back view price as empty and clean', () => {
+    expect(buildDraft(SETTINGS).back_view_token_price).toBe('');
+    expect(changedKeys(buildDraft(SETTINGS), SETTINGS)).toEqual([]);
+  });
+
+  it('accepts leaving it empty, and sends a typed price as a number', () => {
+    const draft = draftWith({ back_view_token_price: '15' });
+    expect(validateDraft(draft, SETTINGS)).toEqual({});
+    expect(buildPayload(draft, SETTINGS)).toEqual({
+      back_view_token_price: 15,
+    });
+  });
+
+  it('clears a saved price back to the edit price with null', () => {
+    const saved = { ...SETTINGS, back_view_token_price: 15 };
+    const draft = { ...buildDraft(saved), back_view_token_price: '' };
+    expect(validateDraft(draft, saved)).toEqual({});
+    expect(buildPayload(draft, saved)).toEqual({ back_view_token_price: null });
+  });
+
+  it('keeps 0 (free) distinct from empty', () => {
+    const draft = draftWith({ back_view_token_price: '0' });
+    expect(buildPayload(draft, SETTINGS)).toEqual({ back_view_token_price: 0 });
   });
 });

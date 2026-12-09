@@ -60,7 +60,7 @@ export const validateField = (
   if (spec.kind !== 'number') return null;
 
   const raw = String(value).trim();
-  if (!raw) return 'Required.';
+  if (!raw) return spec.optional ? null : 'Required.';
 
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return 'Enter a number.';
@@ -85,8 +85,10 @@ const hasChanged = (
   if (spec.kind === 'number') {
     const raw = String(draftValue).trim();
     // An emptied field counts as a change so it surfaces as "Required" rather
-    // than coercing to zero and quietly reading as untouched.
-    if (!raw) return true;
+    // than coercing to zero and quietly reading as untouched. An optional
+    // field emptied is a real change only if something was saved.
+    if (!raw) return spec.optional ? String(saved).trim() !== '' : true;
+    if (spec.optional && String(saved).trim() === '') return true;
     return Number(raw) !== Number(saved);
   }
   return String(draftValue) !== String(saved);
@@ -176,7 +178,8 @@ export const buildPayload = (
       return;
     }
     if (spec.kind === 'number') {
-      payload[key] = Number(String(value).trim());
+      const raw = String(value).trim();
+      payload[key] = spec.optional && !raw ? null : Number(raw);
       return;
     }
     payload[key] = String(value);

@@ -133,6 +133,7 @@ export const SettingsField = ({
                 type="text"
                 inputMode="decimal"
                 value={String(value)}
+                placeholder={spec.placeholder}
                 disabled={disabled}
                 aria-invalid={Boolean(error)}
                 aria-describedby={describedBy}
