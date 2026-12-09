@@ -621,6 +621,12 @@ export const SETTINGS_TABS: SettingsTab[] = [
             ...TOKENS,
           },
           {
+            key: 'style_sketch_token_price',
+            label: 'Vendor style sketch',
+            help: 'Charged to a store each time it draws a custom style (collar, sleeve and so on) as a sketch. 0 makes it free.',
+            ...TOKENS,
+          },
+          {
             key: 'ai_ask_token_price',
             label: 'Ask AI',
             help: 'A single question to the assistant.',

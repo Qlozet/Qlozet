@@ -122,6 +122,8 @@ export interface PlatformSettings {
   run_prediction_token_price: number;
   ai_ask_token_price: number;
   analyze_reference_token_price: number;
+  /** Tokens a store pays per custom-style sketch. Optional: older backends don't return it. */
+  style_sketch_token_price?: number;
   ai_ask_requires_auth: boolean;
 
   // Token rewards (0 = off). Optional because backends deployed before the

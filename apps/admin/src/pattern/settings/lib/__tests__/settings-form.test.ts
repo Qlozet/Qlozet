@@ -54,6 +54,7 @@ const SETTINGS: PlatformSettings = {
   run_prediction_token_price: 45,
   ai_ask_token_price: 0,
   analyze_reference_token_price: 10,
+  style_sketch_token_price: 10,
   ai_ask_requires_auth: false,
   updatedAt: '2026-08-27T02:00:00Z',
 };
