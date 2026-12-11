@@ -126,6 +126,8 @@ export interface PlatformSettings {
   style_sketch_token_price?: number;
   /** Tokens for a back view. null/absent = the edit price. */
   back_view_token_price?: number | null;
+  /** How style sketches are drawn. null/absent = the server's STYLE_IMAGE_QUALITY. */
+  style_sketch_quality?: 'low' | 'medium' | null;
   ai_ask_requires_auth: boolean;
 
   // Token rewards (0 = off). Optional because backends deployed before the

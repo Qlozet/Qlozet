@@ -70,6 +70,11 @@ export interface SettingsFieldSpec {
   placeholder?: string;
   options?: SettingsFieldOption[];
   /**
+   * A select option that saves null ("use the fallback"). A select item can't
+   * hold an empty value, so the fallback is an option of its own.
+   */
+  nullValue?: string;
+  /**
    * The field only bites while a sibling holds this value. It stays editable
    * and still saves; it just reads as inactive, because a commission type of
    * 'percent' does not stop the flat amount from being stored.
@@ -642,6 +647,18 @@ export const SETTINGS_TABS: SettingsTab[] = [
             ...TOKENS,
           },
           {
+            key: 'style_sketch_quality',
+            label: 'Style sketch quality',
+            help: 'How every style sketch is drawn, vendor and platform. Low costs us about ₦9 and takes about 11 seconds; medium about ₦80 and 30 seconds, with little visible difference in a line sketch. Server setting uses what is set on the server.',
+            kind: 'select',
+            options: [
+              { value: 'server', label: 'Server setting' },
+              { value: 'low', label: 'Low (about ₦9)' },
+              { value: 'medium', label: 'Medium (about ₦80)' },
+            ],
+            nullValue: 'server',
+          },
+          {
             key: 'ai_ask_token_price',
             label: 'Ask AI',
             help: 'A single question to the assistant.',
@@ -703,6 +720,8 @@ export const FIELD_FALLBACKS: Partial<
   Record<SettingsFieldKey, string | boolean>
 > = {
   stripe_enabled: false,
+  // null = the server's STYLE_IMAGE_QUALITY.
+  style_sketch_quality: 'server',
   bespoke_deposit_percent: '50',
   bespoke_balance_days: '14',
   naira_processor: 'paystack',
