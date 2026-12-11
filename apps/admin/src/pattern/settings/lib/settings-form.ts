@@ -182,7 +182,10 @@ export const buildPayload = (
       payload[key] = spec.optional && !raw ? null : Number(raw);
       return;
     }
-    payload[key] = String(value);
+    payload[key] =
+      spec.nullValue !== undefined && value === spec.nullValue
+        ? null
+        : String(value);
   });
 
   return payload as UpdatePlatformSettingsRequest;

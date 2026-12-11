@@ -273,3 +273,39 @@ describe('an optional price (back view)', () => {
     expect(buildPayload(draft, SETTINGS)).toEqual({ back_view_token_price: 0 });
   });
 });
+
+describe('style sketch quality (a select that can save null)', () => {
+  it('reads an unset quality as "Server setting", clean', () => {
+    expect(buildDraft(SETTINGS).style_sketch_quality).toBe('server');
+    expect(changedKeys(buildDraft(SETTINGS), SETTINGS)).toEqual([]);
+  });
+
+  it('sends low or medium as picked', () => {
+    expect(
+      buildPayload(draftWith({ style_sketch_quality: 'low' }), SETTINGS)
+    ).toEqual({
+      style_sketch_quality: 'low',
+    });
+    const saved = { ...SETTINGS, style_sketch_quality: 'low' as const };
+    expect(
+      buildPayload(
+        { ...buildDraft(saved), style_sketch_quality: 'medium' },
+        saved
+      )
+    ).toEqual({ style_sketch_quality: 'medium' });
+  });
+
+  it('sends null to go back to the server setting', () => {
+    const saved = { ...SETTINGS, style_sketch_quality: 'medium' as const };
+    const draft = { ...buildDraft(saved), style_sketch_quality: 'server' };
+    expect(validateDraft(draft, saved)).toEqual({});
+    expect(buildPayload(draft, saved)).toEqual({ style_sketch_quality: null });
+  });
+
+  it('sits on the AI tokens tab, next to the sketch price', () => {
+    const keys = fieldKeysForTab(tabFromSlug(AI_TOKENS_TAB_SLUG));
+    expect(keys.indexOf('style_sketch_quality')).toBe(
+      keys.indexOf('style_sketch_token_price') + 1
+    );
+  });
+});
