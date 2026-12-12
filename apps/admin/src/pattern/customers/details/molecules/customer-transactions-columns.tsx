@@ -5,25 +5,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Transaction } from '@/redux/services/transactions/transactions.api-slice';
 import { formatDate } from '@/lib/customers';
+import { transactionStatus } from '@/lib/transaction-status';
 
-const STATUS_BADGE_VARIANT: Record<string, 'success' | 'warning' | 'error'> = {
-  successful: 'success',
-  success: 'success',
-  completed: 'success',
-  pending: 'warning',
-  processing: 'warning',
-  failed: 'error',
-  declined: 'error',
-};
-
-const getTransactionStatus = (
-  transaction: Transaction
-): { label: string; variant: 'success' | 'warning' | 'error' } => {
-  const raw = (transaction.status ?? '').toString().toLowerCase();
-  const variant = STATUS_BADGE_VARIANT[raw] ?? 'warning';
-  const label = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : 'Pending';
-  return { label, variant };
-};
+const getTransactionStatus = (transaction: Transaction) =>
+  transactionStatus(transaction as Transaction & { display_status?: string });
 
 const getTransactionId = (transaction: Transaction): string =>
   transaction.transactionId || transaction.reference || transaction._id;

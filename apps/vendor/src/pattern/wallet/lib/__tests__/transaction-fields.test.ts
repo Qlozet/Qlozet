@@ -119,9 +119,20 @@ describe('sender details', () => {
 
 describe('transactionBadge', () => {
   it('collapses the in-flight statuses to Pending', () => {
-    for (const s of ['pending', 'processing', 'in_review']) {
+    for (const s of ['pending', 'in_review']) {
       expect(transactionBadge(s).label).toBe('Pending');
     }
+  });
+
+  it('names what the backend says a pending row is (display_status)', () => {
+    expect(transactionBadge('processing').label).toBe('Processing');
+    expect(transactionBadge('on_the_way').label).toBe('On its way');
+    expect(
+      readStatus(tx({ status: 'pending', display_status: 'on_the_way' }))
+    ).toBe('on_the_way');
+    expect(
+      readStatus(tx({ status: 'success', display_status: 'success' }))
+    ).toBe('success');
   });
 
   it('collapses the settled statuses to Successful', () => {

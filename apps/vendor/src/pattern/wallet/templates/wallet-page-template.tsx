@@ -227,9 +227,14 @@ export const WalletPageTemplate: React.FC = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return transactions.filter((t) => {
+      // "Pending" covers everything still in flight: processing card
+      // payments and withdrawals on their way.
+      const label = transactionBadge(readStatus(t)).label.toLowerCase();
       const matchesStatus =
         statusFilter === 'all' ||
-        transactionBadge(readStatus(t)).label.toLowerCase() === statusFilter;
+        label === statusFilter ||
+        (statusFilter === 'pending' &&
+          (label === 'processing' || label === 'on its way'));
       if (!matchesStatus) return false;
       if (!q) return true;
       return [readTransactionId(t), readTransactionType(t), readNarration(t)]

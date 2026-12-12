@@ -12,20 +12,11 @@ import { X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/customers';
 import type { Transaction } from '@/redux/services/transactions/transactions.api-slice';
+import { transactionStatus } from '@/lib/transaction-status';
 
 interface TransactionDetailModalProps {
   transaction: Transaction;
 }
-
-const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'error'> = {
-  successful: 'success',
-  success: 'success',
-  completed: 'success',
-  pending: 'warning',
-  processing: 'warning',
-  failed: 'error',
-  declined: 'error',
-};
 
 const Row = ({ label, value }: { label: string; value?: React.ReactNode }) =>
   value === undefined || value === null || value === '' ? null : (
@@ -48,6 +39,9 @@ export const TransactionDetailModal = create<TransactionDetailModalProps>(
     const close = () => modal.remove();
 
     const status = (transaction.status ?? '').toLowerCase();
+    const shown = transactionStatus(
+      transaction as typeof transaction & { display_status?: string }
+    );
     const amount =
       typeof transaction.amount === 'number' &&
       !Number.isNaN(transaction.amount)
@@ -74,11 +68,11 @@ export const TransactionDetailModal = create<TransactionDetailModalProps>(
               </h2>
               {status && (
                 <Badge
-                  variant={STATUS_VARIANT[status] ?? 'warning'}
+                  variant={shown.variant}
                   shape="square"
                   className="mt-1 flex h-[24px] w-fit items-center px-3 text-xs font-normal"
                 >
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  {shown.label}
                 </Badge>
               )}
             </div>

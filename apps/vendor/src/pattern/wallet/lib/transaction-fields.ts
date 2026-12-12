@@ -66,8 +66,14 @@ export const readNarration = (t: TransactionRow): string =>
 export const readAmount = (t: TransactionRow): number | undefined =>
   num(t.amount) ?? num(t.value) ?? num(t.total);
 
-export const readStatus = (t: TransactionRow): string =>
-  (str(t.status) ?? 'pending').toLowerCase();
+// A pending row carries the backend's display_status (transaction-
+// visibility.ts): a withdrawal reads 'on_the_way', a card top-up still going
+// through 'processing'. Abandoned card payments are left out of the list.
+export const readStatus = (t: TransactionRow): string => {
+  const status = (str(t.status) ?? 'pending').toLowerCase();
+  const shown = str(t.display_status);
+  return status === 'pending' && shown ? shown.toLowerCase() : status;
+};
 
 // ─── Transaction detail fields ──────────────────────────────────────────────
 
@@ -133,7 +139,12 @@ export const transactionBadge = (status: string): TransactionBadge => {
         'bg-[#FEF6E7] dark:bg-[#DD900D]/10 text-[#DD900D] dark:text-[#FBBF24]',
     },
     processing: {
-      label: 'Pending',
+      label: 'Processing',
+      className:
+        'bg-[#FEF6E7] dark:bg-[#DD900D]/10 text-[#DD900D] dark:text-[#FBBF24]',
+    },
+    on_the_way: {
+      label: 'On its way',
       className:
         'bg-[#FEF6E7] dark:bg-[#DD900D]/10 text-[#DD900D] dark:text-[#FBBF24]',
     },

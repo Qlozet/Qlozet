@@ -4,18 +4,10 @@ import { ColumnDef } from '@tanstack/react-table';
 import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { VendorActivity } from '@/redux/services/vendor-details/vendor-details.api-slice';
+import { transactionStatus } from '@/lib/transaction-status';
 
-const statusVariant = (status?: string): 'success' | 'warning' | 'error' => {
-  const s = (status ?? '').toLowerCase();
-  if (['successful', 'success', 'completed'].includes(s)) return 'success';
-  if (['failed', 'declined'].includes(s)) return 'error';
-  return 'warning';
-};
-
-const statusLabel = (status?: string): string => {
-  if (!status) return 'Pending';
-  return status.charAt(0).toUpperCase() + status.slice(1);
-};
+const shownStatus = (a: VendorActivity) =>
+  transactionStatus(a as VendorActivity & { display_status?: string });
 
 export const createActivityLogColumns = (): ColumnDef<VendorActivity>[] => [
   {
@@ -75,11 +67,11 @@ export const createActivityLogColumns = (): ColumnDef<VendorActivity>[] => [
     header: 'Status',
     cell: ({ row }) => (
       <Badge
-        variant={statusVariant(row.original.status)}
+        variant={shownStatus(row.original).variant}
         shape="square"
         className="flex h-[26px] w-fit items-center justify-center px-3 text-xs font-normal"
       >
-        {statusLabel(row.original.status)}
+        {shownStatus(row.original).label}
       </Badge>
     ),
     enableSorting: false,
