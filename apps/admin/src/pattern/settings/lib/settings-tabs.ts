@@ -42,6 +42,7 @@ export type SettingsUnit =
   | 'units'
   | 'yards'
   | 'tokens'
+  | 'questions'
   | 'pixels'
   | 'megabytes';
 
@@ -107,6 +108,13 @@ const NAIRA = { kind: 'number', unit: 'naira', min: 0, step: 100 } as const;
 const TOKENS = {
   kind: 'number',
   unit: 'tokens',
+  min: 0,
+  step: 1,
+  integer: true,
+} as const;
+const QUESTIONS = {
+  kind: 'number',
+  unit: 'questions',
   min: 0,
   step: 1,
   integer: true,
@@ -588,7 +596,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
     label: 'AI & tokens',
     slug: 'ai-and-tokens',
     description:
-      'What a token costs to buy, and how many each AI action spends.',
+      'What a token costs to buy, how many each AI action spends, and how much free AI each person gets.',
     sections: [
       {
         id: 'token-cost-per-action',
@@ -690,6 +698,32 @@ export const SETTINGS_TABS: SettingsTab[] = [
             help: 'Granted to the customer once an order is delivered and its return window has closed, so a cancelled or refunded order earns nothing. Orders with an open return or dispute wait until it is settled.',
             ...TOKENS,
           },
+          {
+            key: 'design_order_token_reward',
+            label: 'Ordered AI design',
+            help: 'Given back when a customer orders a design they spent tokens to make, at the same moment as the delivered order reward and on top of it. Once per design. Designs made without spending tokens earn nothing.',
+            ...TOKENS,
+          },
+        ],
+      },
+      {
+        id: 'ai-limits',
+        title: 'Question limits',
+        description:
+          'How many questions each person or store can ask. Every question costs us money, even when it is free to ask. Zero means no limit.',
+        fields: [
+          {
+            key: 'ai_ask_daily_limit',
+            label: 'Shop stylist, per day',
+            help: 'Questions one shopper can ask in a day. Starts again at midnight, Lagos time.',
+            ...QUESTIONS,
+          },
+          {
+            key: 'assistant_monthly_limit',
+            label: 'Vendor assistant, per month',
+            help: 'Questions one store can ask in a calendar month, shared by its whole team. Your own staff are not limited.',
+            ...QUESTIONS,
+          },
         ],
       },
       {
@@ -739,6 +773,9 @@ export const FIELD_FALLBACKS: Partial<
   customer_signup_token_reward: '100',
   vendor_signup_token_reward: '250',
   order_payment_token_reward: '0',
+  design_order_token_reward: '45',
+  ai_ask_daily_limit: '20',
+  assistant_monthly_limit: '100',
 };
 
 export const SETTINGS_TAB_PARAM = 'tab';

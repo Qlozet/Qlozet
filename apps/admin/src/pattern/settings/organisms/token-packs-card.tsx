@@ -32,6 +32,15 @@ export interface TokenPackRow {
 // admin saves their own.
 const DEFAULT_PACKS: TokenPackRow[] = [
   {
+    id: 'mini',
+    name: 'Mini',
+    tokens: 75,
+    bonus_tokens: 0,
+    price_ngn: 1000,
+    tag: null,
+    active: true,
+  },
+  {
     id: 'starter',
     name: 'Starter',
     tokens: 150,

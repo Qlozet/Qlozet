@@ -309,3 +309,24 @@ describe('style sketch quality (a select that can save null)', () => {
     );
   });
 });
+
+describe('AI limits and the design reward', () => {
+  it('shows the backend defaults, clean, when the backend doesn’t return them yet', () => {
+    const draft = buildDraft(SETTINGS);
+    expect(draft.ai_ask_daily_limit).toBe('20');
+    expect(draft.assistant_monthly_limit).toBe('100');
+    expect(draft.design_order_token_reward).toBe('45');
+    expect(changedKeys(draft, SETTINGS)).toEqual([]);
+  });
+
+  it('saves 0 (no limit) and refuses a fraction', () => {
+    const saved = { ...SETTINGS, ai_ask_daily_limit: 20 };
+    const draft = { ...buildDraft(saved), ai_ask_daily_limit: '0' };
+    expect(validateDraft(draft, saved)).toEqual({});
+    expect(buildPayload(draft, saved)).toEqual({ ai_ask_daily_limit: 0 });
+    expect(
+      validateDraft({ ...draft, ai_ask_daily_limit: '2.5' }, saved)
+        .ai_ask_daily_limit
+    ).toBe('Whole numbers only.');
+  });
+});

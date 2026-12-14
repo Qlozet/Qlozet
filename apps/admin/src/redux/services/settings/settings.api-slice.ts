@@ -136,8 +136,16 @@ export interface PlatformSettings {
   customer_signup_token_reward?: number;
   /** Tokens granted to a vendor business on its first approval. */
   vendor_signup_token_reward?: number;
-  /** Tokens granted to the customer each time an order settles as paid. */
+  /** Tokens granted to the customer once an order is delivered and can't be returned. */
   order_payment_token_reward?: number;
+  /** Tokens given back when a customer orders a design they paid AI tokens to make. */
+  design_order_token_reward?: number;
+
+  // Question limits (0 = no limit). Optional for the same reason.
+  /** Questions one shopper may ask the stylist in a day. */
+  ai_ask_daily_limit?: number;
+  /** Questions one store may ask its assistant in a month. */
+  assistant_monthly_limit?: number;
 
   /** Courier transit buffer behind the PDP "Estimated delivery" range. */
   delivery_transit_min_days?: number;

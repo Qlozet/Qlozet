@@ -32,6 +32,7 @@ const SUFFIX_UNITS: Partial<Record<SettingsUnit, string>> = {
   units: 'units',
   yards: 'yards',
   tokens: 'tokens',
+  questions: 'questions',
   pixels: 'px',
   megabytes: 'MB',
 };
