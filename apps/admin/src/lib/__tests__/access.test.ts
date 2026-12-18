@@ -25,6 +25,7 @@ describe('resourceForPath', () => {
     expect(resourceForPath('/support/t1')).toBe('tickets');
     expect(resourceForPath('/help-center')).toBe('blogs');
     expect(resourceForPath('/wallet')).toBe('payments');
+    expect(resourceForPath('/payments')).toBe('payments');
     expect(resourceForPath('/settings')).toBe('settings');
   });
 

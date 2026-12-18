@@ -25,6 +25,7 @@ import { AdminNavIcon } from '../atoms/nav-icons/admin-nav-icon';
 import { ActivityNavIcon } from '../atoms/nav-icons/activity-nav-icon';
 // import { PaymentNavIcon } from '../atoms/nav-icons/payment-nav-icon';
 import { DisputesNavIcon } from '../atoms/nav-icons/disputes-nav-icon';
+import { WalletNavIcon } from '../atoms/nav-icons/wallet-nav-icon';
 import { NotificationsNavIcon } from '../atoms/nav-icons/notifications-nav-icon';
 // import { PerformanceNavIcon } from '../atoms/nav-icons/performance-nav-icon';
 import { SupportNavIcon } from '../atoms/nav-icons/support-nav-icon';
@@ -67,6 +68,7 @@ const ENABLED_ROUTES: string[] = [
   APP_ROUTES.activity,
   APP_ROUTES.orders,
   APP_ROUTES.disputes,
+  APP_ROUTES.payments,
   APP_ROUTES.productsCloth,
   APP_ROUTES.productsFabrics,
   APP_ROUTES.productsAccessories,
@@ -238,6 +240,13 @@ export const SidebarNav = ({
       label: 'Disputes',
       href: APP_ROUTES.disputes,
       resource: 'orders',
+    },
+    {
+      // Refunds held for a bank transfer and the provider balances.
+      icon: WalletNavIcon,
+      label: 'Payments',
+      href: APP_ROUTES.payments,
+      resource: 'payments',
     },
     // { icon: PaymentNavIcon, label: 'Payment', href: APP_ROUTES.payment },
     {

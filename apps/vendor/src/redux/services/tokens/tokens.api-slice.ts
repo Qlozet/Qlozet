@@ -33,6 +33,31 @@ export interface TokenPacksResponse {
 /** Buy a pack by id; the server sets the price and the tokens. */
 export type PurchaseTokensRequest = { pack_id: string };
 
+/** POST /token/vendor/checkout: a card payment for a pack (split payments). */
+export interface TokenCheckout {
+  reference: string;
+  amount: number;
+  tokens: number;
+  /** Send the browser here; it comes back to /wallet?reference=… */
+  authorization_url?: string;
+}
+
+/** GET /token/checkout/:reference */
+export interface TokenCheckoutStatus {
+  reference: string;
+  /** 'success' once paid; anything else means not confirmed yet. */
+  status: string;
+  tokens_added: number;
+  balance: unknown;
+}
+
+/**
+ * The card return lands on /wallet?reference=…, the same place a wallet
+ * top-up returns to. The reference is remembered here before leaving so the
+ * wallet page knows to confirm a token purchase instead.
+ */
+export const TOKEN_CHECKOUT_KEY = 'qlozet.vendor.tokenCheckout';
+
 // ---- API Slice ----
 export const tokensApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
@@ -63,6 +88,30 @@ export const tokensApiSlice = baseAPI.injectEndpoints({
       invalidatesTags: ['TokenBalance', 'WalletBalance', 'Transaction'],
     }),
 
+    // POST /token/vendor/checkout: buy a pack by card (split payments)
+    startVendorTokenCheckout: builder.mutation<
+      ApiResponse<TokenCheckout>,
+      PurchaseTokensRequest
+    >({
+      query: (body) => ({
+        url: '/token/vendor/checkout',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    // GET /token/checkout/:reference: confirm a card purchase, tokens land once
+    confirmTokenCheckout: builder.query<
+      ApiResponse<TokenCheckoutStatus>,
+      string
+    >({
+      query: (reference) => ({
+        url: `/token/checkout/${encodeURIComponent(reference)}`,
+        method: 'GET',
+      }),
+      keepUnusedDataFor: 0,
+    }),
+
     // POST /token/customer/purchase — purchase tokens for a customer
     purchaseCustomerTokens: builder.mutation<
       ApiResponse<unknown>,
@@ -84,4 +133,6 @@ export const {
   useGetTokenBalanceQuery,
   usePurchaseVendorTokensMutation,
   usePurchaseCustomerTokensMutation,
+  useStartVendorTokenCheckoutMutation,
+  useLazyConfirmTokenCheckoutQuery,
 } = tokensApiSlice;

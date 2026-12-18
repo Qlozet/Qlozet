@@ -21,6 +21,8 @@ export interface VendorWallet {
   balance: number;
   pending_balance: number;
   owed_balance: number;
+  /** Debt set aside from a checkout that is still being paid (split payments). */
+  owed_reserved?: number;
   withdrawal_hold: number;
   available_to_withdraw: number;
   minimum_payout: number;
@@ -55,6 +57,40 @@ export interface VendorWallet {
     /** Masked: ******1234. */
     account_number: string | null;
   };
+}
+
+/** One line of a store's earnings statement. */
+export interface StatementLine {
+  kind: 'sale' | 'refund_taken' | 'debt_recovered' | 'paid_to_bank' | 'top_up';
+  date: string;
+  order_reference: string | null;
+  description: string;
+  gross: number | null;
+  commission: number | null;
+  /** + to the store, - taken from it. */
+  amount: number;
+  /** How a sale was paid: to the bank at the sale, via the wallet, or still held. */
+  paid_via: 'bank' | 'wallet' | 'pending' | null;
+  milestone?: string | null;
+  reference?: string | null;
+}
+
+/** GET /admin/businesses/:id/statement, the same shape the vendor sees. */
+export interface VendorStatement {
+  period: { from: string; to: string };
+  settlement_mode: 'wallet' | 'split';
+  totals: {
+    sales: number;
+    commission: number;
+    earned: number;
+    paid_at_sale: number;
+    taken_back: number;
+    paid_to_bank: number;
+  };
+  wallet: { balance: number; pending_balance: number };
+  /** limit 0 means no debt limit. */
+  owed: { amount: number; being_recovered: number; limit: number };
+  lines: StatementLine[];
 }
 
 export interface VendorProduct {
@@ -203,6 +239,24 @@ export const vendorDetailsApiSlice = baseAPI.injectEndpoints({
         url: `/admin/businesses/${businessId}/wallet`,
         method: 'GET',
       }),
+      providesTags: ['Transactions', 'VendorDashboard'],
+    }),
+
+    // Earnings statement for a date range (max 92 days, backend default 30).
+    getVendorStatement: builder.query<
+      ApiResponse<VendorStatement>,
+      { businessId: string; from?: string; to?: string }
+    >({
+      query: ({ businessId, from, to }) => {
+        const search = new URLSearchParams();
+        if (from) search.set('from', from);
+        if (to) search.set('to', to);
+        const qs = search.toString();
+        return {
+          url: `/admin/businesses/${businessId}/statement${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
       providesTags: ['Transactions', 'VendorDashboard'],
     }),
 
@@ -402,6 +456,7 @@ export const {
   useGetVendorActivityLogQuery,
   useGetVendorTransactionsQuery,
   useGetVendorWalletQuery,
+  useGetVendorStatementQuery,
   useGetVendorChartQuery,
   useGetVendorWarehousesQuery,
   useUpdateVendorProfileMutation,

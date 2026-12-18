@@ -66,6 +66,7 @@ const ROUTE_RESOURCES: [prefix: string, resource: ConsoleResource][] = [
   ['/support', 'tickets'],
   ['/help-center', 'blogs'],
   ['/wallet', 'payments'],
+  ['/payments', 'payments'],
   ['/payment', 'payments'],
   ['/marketing', 'marketing'],
   ['/performance', 'performance'],

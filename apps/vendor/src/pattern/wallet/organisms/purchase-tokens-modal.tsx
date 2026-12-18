@@ -19,11 +19,16 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
+  TOKEN_CHECKOUT_KEY,
   useGetTokenPacksQuery,
   usePurchaseVendorTokensMutation,
+  useStartVendorTokenCheckoutMutation,
   type TokenPack,
 } from '@/redux/services/tokens/tokens.api-slice';
-import { useGetWalletBalanceQuery } from '@/redux/services/wallet/wallet.api-slice';
+import {
+  useGetEarningsStatementQuery,
+  useGetWalletBalanceQuery,
+} from '@/redux/services/wallet/wallet.api-slice';
 import { FundWalletModal } from './fund-wallet-modal';
 import { toast } from 'sonner';
 import { readApiError } from '@/redux/services/types';
@@ -82,13 +87,53 @@ export const PurchaseTokensModal = NiceModal.create(() => {
     { isLoading: isPurchasing, error: purchaseError },
   ] = usePurchaseVendorTokensMutation();
 
+  // Split payments: shops pay for tokens by card, not from the wallet (the
+  // wallet only holds the odd part of a sale a split couldn't carry). Same
+  // signal the wallet page reads.
+  const { data: statementRes } = useGetEarningsStatementQuery();
+  const payByCard = statementRes?.data?.settlement_mode === 'split';
+  const [startCheckout, { isLoading: isStartingCheckout }] =
+    useStartVendorTokenCheckoutMutation();
+
   const handleClose = () => {
     resolve({ resolved: true });
     remove();
   };
 
+  // Off to the card page; it comes back to /wallet?reference=…, where the
+  // wallet page confirms the purchase and the tokens land.
+  const handleCardPurchase = async () => {
+    if (!selected) return;
+    try {
+      const res = await startCheckout({ pack_id: selected.id }).unwrap();
+      const url = res?.data?.authorization_url;
+      if (!url) {
+        toast.error('The card payment could not be started. Please try again.');
+        return;
+      }
+      try {
+        const reference = res?.data?.reference;
+        if (reference) sessionStorage.setItem(TOKEN_CHECKOUT_KEY, reference);
+      } catch {
+        // Storage blocked: the wallet page still tries the token check.
+      }
+      window.location.assign(url);
+    } catch (err: any) {
+      toast.error(
+        readApiError(
+          err,
+          'The card payment could not be started. Please try again.'
+        )
+      );
+    }
+  };
+
   const handlePurchase = async () => {
     if (!selected) return;
+    if (payByCard) {
+      await handleCardPurchase();
+      return;
+    }
     setPurchasedTokens(selected.total_tokens);
 
     try {
@@ -121,7 +166,8 @@ export const PurchaseTokensModal = NiceModal.create(() => {
   const selected: TokenPack | undefined = packs[selectedIndex];
   const SelectedIcon = iconFor(selectedIndex);
   const price = selected?.price_ngn ?? 0;
-  const hasEnough = walletBalance >= price;
+  const hasEnough = payByCard || walletBalance >= price;
+  const isBusy = isPurchasing || isStartingCheckout;
   const errorText = purchaseError
     ? readApiError(purchaseError, 'An error occurred')
     : null;
@@ -238,7 +284,7 @@ export const PurchaseTokensModal = NiceModal.create(() => {
                     tokens
                   </div>
                   <div className="text-xs text-[#646A86] dark:text-gray-400">
-                    Deducted from wallet
+                    {payByCard ? 'Paid by card' : 'Deducted from wallet'}
                   </div>
                 </div>
                 <div className="ml-auto font-semibold text-[#0C0C0D] dark:text-white">
@@ -246,36 +292,46 @@ export const PurchaseTokensModal = NiceModal.create(() => {
                 </div>
               </div>
 
-              <div className="space-y-3 pt-3 border-t border-border">
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#646A86] dark:text-gray-400">
-                    Wallet Balance
-                  </span>
-                  <span
-                    className={`font-medium ${hasEnough ? 'text-[#0C0C0D] dark:text-white' : 'text-destructive'}`}
-                  >
-                    ₦{walletBalance.toLocaleString()}
-                  </span>
+              {payByCard ? (
+                <p className="pt-3 border-t border-border text-sm text-[#646A86] dark:text-gray-400">
+                  You&apos;ll pay ₦{price.toLocaleString()} on a secure card
+                  page, then come back here. The tokens are added as soon as the
+                  payment goes through.
+                </p>
+              ) : (
+                <div className="space-y-3 pt-3 border-t border-border">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[#646A86] dark:text-gray-400">
+                      Wallet Balance
+                    </span>
+                    <span
+                      className={`font-medium ${hasEnough ? 'text-[#0C0C0D] dark:text-white' : 'text-destructive'}`}
+                    >
+                      ₦{walletBalance.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[#646A86] dark:text-gray-400">
+                      Total Cost
+                    </span>
+                    <span className="font-medium text-[#0C0C0D] dark:text-white">
+                      -₦{price.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm pt-3 border-t border-border font-medium">
+                    <span className="text-[#0C0C0D] dark:text-white">
+                      Remaining Balance
+                    </span>
+                    <span
+                      className={
+                        hasEnough ? 'text-primary' : 'text-destructive'
+                      }
+                    >
+                      ₦{Math.max(0, walletBalance - price).toLocaleString()}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#646A86] dark:text-gray-400">
-                    Total Cost
-                  </span>
-                  <span className="font-medium text-[#0C0C0D] dark:text-white">
-                    -₦{price.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm pt-3 border-t border-border font-medium">
-                  <span className="text-[#0C0C0D] dark:text-white">
-                    Remaining Balance
-                  </span>
-                  <span
-                    className={hasEnough ? 'text-primary' : 'text-destructive'}
-                  >
-                    ₦{Math.max(0, walletBalance - price).toLocaleString()}
-                  </span>
-                </div>
-              </div>
+              )}
             </div>
 
             {!hasEnough && (
@@ -305,19 +361,21 @@ export const PurchaseTokensModal = NiceModal.create(() => {
                 variant="outline"
                 className="flex-1"
                 onClick={() => setActiveSection('buy-tokens')}
-                disabled={isPurchasing}
+                disabled={isBusy}
               >
                 Back
               </Button>
               <Button
                 className="flex-1"
                 onClick={handlePurchase}
-                disabled={!hasEnough || isPurchasing}
+                disabled={!hasEnough || isBusy}
               >
-                {isPurchasing && (
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                )}
-                {isPurchasing ? 'Processing...' : 'Confirm'}
+                {isBusy && <Loader2 className="mr-2 size-4 animate-spin" />}
+                {isBusy
+                  ? 'Processing...'
+                  : payByCard
+                    ? 'Pay by card'
+                    : 'Confirm'}
               </Button>
             </div>
           </>

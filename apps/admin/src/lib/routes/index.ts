@@ -33,6 +33,7 @@ export const APP_ROUTES = {
   activity: '/activity',
   adminManageRoles: '/admin/manage-roles',
   payment: '/payment',
+  payments: '/payments',
   notifications: '/notifications',
   performance: '/performance',
   support: '/support',
