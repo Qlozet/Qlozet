@@ -16,6 +16,7 @@ import {
   useGetWalletTransactionsQuery,
   useLazyVerifyWalletPaymentQuery,
   useGetPayoutAccountQuery,
+  useGetEarningsStatementQuery,
 } from '@/redux/services/wallet/wallet.api-slice';
 import { Button } from '@/components/ui/button';
 import { useGetTokenBalanceQuery } from '@/redux/services/tokens/tokens.api-slice';
@@ -23,6 +24,8 @@ import { DataTable } from '@/pattern/common/organisms/table/data-table';
 import { TableToolbar } from '@/pattern/common/molecules/table-toolbar';
 import { WalletStatsSection } from '../molecules/wallet-stats-section';
 import { NextPayoutsCard } from '../molecules/next-payouts-card';
+import { EarningsStatementCard } from '../molecules/earnings-statement-card';
+import { FundWithPaystackModal } from '../organisms/fund-with-paystack-modal';
 import { FundWalletModal } from '../organisms/fund-wallet-modal';
 import { WithdrawModal } from '../organisms/withdraw-modal';
 import { useVendorAccess } from '@/lib/hooks/use-vendor-access';
@@ -217,6 +220,16 @@ export const WalletPageTemplate: React.FC = () => {
   const pendingBalance = readPendingBalance(balanceData?.data);
   const owedBalance = readOwedBalance(balanceData?.data);
 
+  // Split payments: sales are paid to the store's bank at the sale, so the
+  // wallet only holds the odd part a split couldn't carry. What the store
+  // owes is taken from its next sales, or paid here.
+  const { data: statementRes } = useGetEarningsStatementQuery();
+  const split = statementRes?.data?.settlement_mode === 'split';
+  const owed = split
+    ? (statementRes?.data?.owed.amount ?? owedBalance)
+    : owedBalance;
+  const owedLimit = statementRes?.data?.owed.limit ?? 0;
+
   const transactions = useMemo(
     () => readTransactionList(transactionsData?.data),
     [transactionsData]
@@ -291,21 +304,42 @@ export const WalletPageTemplate: React.FC = () => {
         </div>
       )}
 
-      {owedBalance > 0 && (
-        <div className="flex items-start gap-3 rounded-[10px] border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-900/20">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400">
-            <RotateCcw className="size-5" />
+      {owed > 0 && (
+        <div className="flex flex-col gap-3 rounded-[10px] border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-900/20 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400">
+              <RotateCcw className="size-5" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-rose-900 dark:text-rose-200">
+                {split
+                  ? `You owe ${formatNaira(owed)}`
+                  : `${formatNaira(owed)} owed from refunded orders`}
+              </p>
+              <p className="text-xs text-rose-800/80 dark:text-rose-300/70">
+                {split
+                  ? `From refunds or penalties on your orders. It comes out of your next sales before they reach your bank, or you can pay it now.${
+                      owedLimit > 0
+                        ? ` Above ${formatNaira(owedLimit)}, customers can't buy from your store until it is paid.`
+                        : ''
+                    }`
+                  : 'A refund was issued on an order after its earnings had already been withdrawn. The amount is taken from your next earnings release, and withdrawals reopen once it is cleared.'}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium text-rose-900 dark:text-rose-200">
-              {formatNaira(owedBalance)} owed from refunded orders
-            </p>
-            <p className="text-xs text-rose-800/80 dark:text-rose-300/70">
-              A refund was issued on an order after its earnings had already
-              been withdrawn. The amount is taken from your next earnings
-              release, and withdrawals reopen once it is cleared.
-            </p>
-          </div>
+          {split && canUse('wallet.fund') && (
+            <Button
+              onClick={() =>
+                NiceModal.show(FundWithPaystackModal, {
+                  amount: owed,
+                  purpose: 'debt',
+                })
+              }
+              className="shrink-0 bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600"
+            >
+              Pay now
+            </Button>
+          )}
         </div>
       )}
 
@@ -317,19 +351,24 @@ export const WalletPageTemplate: React.FC = () => {
         isTokenLoading={isTokenLoading}
         onPurchaseTokens={() => NiceModal.show(PurchaseTokensModal)}
         onWithdraw={
-          canUse('wallet.withdraw')
+          // Split stores are paid at the sale; withdraw only what the wallet
+          // still holds.
+          canUse('wallet.withdraw') && (!split || (balance ?? 0) > 0)
             ? () => NiceModal.show(WithdrawModal, { balance })
             : undefined
         }
         onFundWallet={
-          canUse('wallet.fund')
+          // Split stores add money only to pay what they owe (Pay now above).
+          canUse('wallet.fund') && !split
             ? () => NiceModal.show(FundWalletModal)
             : undefined
         }
       />
 
       {/* What makes up Pending Earnings, and when each part lands. */}
-      <NextPayoutsCard />
+      {(!split || (pendingBalance ?? 0) > 0) && <NextPayoutsCard />}
+
+      <EarningsStatementCard />
 
       {/* Recent transactions */}
       <div

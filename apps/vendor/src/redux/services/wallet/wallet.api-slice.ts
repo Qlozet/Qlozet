@@ -92,6 +92,45 @@ export interface LinkPayoutAccountRequest {
   bank_name?: string;
 }
 
+// GET /wallets/statement: the store's earnings statement.
+export type StatementKind =
+  | 'sale'
+  | 'refund_taken'
+  | 'debt_recovered'
+  | 'paid_to_bank'
+  | 'top_up';
+
+export interface StatementLine {
+  kind: StatementKind;
+  date: string;
+  order_reference: string | null;
+  description: string;
+  gross: number | null;
+  commission: number | null;
+  /** + to the store, - taken from it. */
+  amount: number;
+  /** How a sale was paid: to the bank at the sale, via the wallet, or still held. */
+  paid_via: 'bank' | 'wallet' | 'pending' | null;
+  milestone?: string | null;
+  reference?: string | null;
+}
+
+export interface EarningsStatement {
+  period: { from: string; to: string };
+  settlement_mode: 'wallet' | 'split';
+  totals: {
+    sales: number;
+    commission: number;
+    earned: number;
+    paid_at_sale: number;
+    taken_back: number;
+    paid_to_bank: number;
+  };
+  wallet: { balance: number; pending_balance: number };
+  owed: { amount: number; being_recovered: number; limit: number };
+  lines: StatementLine[];
+}
+
 // API Slice
 export const walletApiSlice = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
@@ -229,6 +268,24 @@ export const walletApiSlice = baseAPI.injectEndpoints({
       },
       providesTags: ['Transaction'],
     }),
+
+    // Earnings statement (GET /wallets/statement).
+    getEarningsStatement: builder.query<
+      ApiResponse<EarningsStatement>,
+      { from?: string; to?: string } | void
+    >({
+      query: (params) => {
+        const search = new URLSearchParams();
+        if (params?.from) search.set('from', params.from);
+        if (params?.to) search.set('to', params.to);
+        const qs = search.toString();
+        return {
+          url: `/wallets/statement${qs ? `?${qs}` : ''}`,
+          method: 'GET',
+        };
+      },
+      providesTags: ['WalletBalance', 'Transaction'],
+    }),
   }),
 });
 
@@ -245,4 +302,5 @@ export const {
   useGetWalletTransactionsQuery,
   useVerifyWalletPaymentQuery,
   useLazyVerifyWalletPaymentQuery,
+  useGetEarningsStatementQuery,
 } = walletApiSlice;

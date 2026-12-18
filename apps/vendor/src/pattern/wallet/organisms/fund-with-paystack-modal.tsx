@@ -102,154 +102,167 @@ const fundSchema = z.object({
 
 type FundFormData = z.infer<typeof fundSchema>;
 
-export const FundWithPaystackModal = create(() => {
-  const { visible, resolve, remove } = useModal();
-  const [fundWallet, { isLoading }] = useFundWalletMutation();
+interface FundWithPaystackProps {
+  /** Start with this amount filled in (e.g. what the store owes). */
+  amount?: number;
+  /** 'debt': the store is paying what it owes, so say that. */
+  purpose?: 'debt';
+}
 
-  const form = useForm<FundFormData>({
-    resolver: zodResolver(fundSchema),
-    defaultValues: { amount: '' },
-  });
+export const FundWithPaystackModal = create<FundWithPaystackProps>(
+  ({ amount: startAmount, purpose }) => {
+    const { visible, resolve, remove } = useModal();
+    const [fundWallet, { isLoading }] = useFundWalletMutation();
+    const paysDebt = purpose === 'debt';
 
-  const handleClose = () => {
-    form.reset();
-    resolve({ resolved: true });
-    remove();
-  };
+    const form = useForm<FundFormData>({
+      resolver: zodResolver(fundSchema),
+      defaultValues: {
+        amount: startAmount ? String(Math.ceil(startAmount)) : '',
+      },
+    });
 
-  const onSubmit = async (values: FundFormData) => {
-    try {
-      const response = await fundWallet({
-        amount: Number(values.amount),
-        callback_url: window.location.origin + '/wallet',
-      }).unwrap();
-      const checkoutUrl = readAuthorizationUrl(response?.data);
-      const accessCode = readAccessCode(response?.data);
-      const reference = readReference(response?.data);
+    const handleClose = () => {
+      form.reset();
+      resolve({ resolved: true });
+      remove();
+    };
 
-      if (accessCode) {
-        // Use Paystack Popup (Inline)
-        const isLoaded = await loadPaystack();
-        if (isLoaded) {
-          handleClose(); // Close the nice-modal dialog first
-          const paystack = new window.PaystackPop();
-          paystack.resumeTransaction(accessCode, {
-            onSuccess: (transaction: any) => {
-              const ref = transaction?.reference || reference;
-              if (ref) {
-                // Redirect back to wallet page with reference so it verifies
-                window.location.href = `${window.location.origin}/wallet?reference=${ref}`;
-              } else {
-                toast.error(
-                  'Payment successful, but no reference returned. Please check your balance.'
-                );
-              }
-            },
-            onCancel: () => {
-              toast.info('Payment window closed.');
-            },
-          });
+    const onSubmit = async (values: FundFormData) => {
+      try {
+        const response = await fundWallet({
+          amount: Number(values.amount),
+          callback_url: window.location.origin + '/wallet',
+        }).unwrap();
+        const checkoutUrl = readAuthorizationUrl(response?.data);
+        const accessCode = readAccessCode(response?.data);
+        const reference = readReference(response?.data);
+
+        if (accessCode) {
+          // Use Paystack Popup (Inline)
+          const isLoaded = await loadPaystack();
+          if (isLoaded) {
+            handleClose(); // Close the nice-modal dialog first
+            const paystack = new window.PaystackPop();
+            paystack.resumeTransaction(accessCode, {
+              onSuccess: (transaction: any) => {
+                const ref = transaction?.reference || reference;
+                if (ref) {
+                  // Redirect back to wallet page with reference so it verifies
+                  window.location.href = `${window.location.origin}/wallet?reference=${ref}`;
+                } else {
+                  toast.error(
+                    'Payment successful, but no reference returned. Please check your balance.'
+                  );
+                }
+              },
+              onCancel: () => {
+                toast.info('Payment window closed.');
+              },
+            });
+            return;
+          }
+        }
+
+        // Fallback to hosted checkout if no access code or script failed to load
+        if (!checkoutUrl) {
+          toast.error(
+            response?.message ||
+              'Could not start the payment. Please try again.'
+          );
           return;
         }
-      }
 
-      // Fallback to hosted checkout if no access code or script failed to load
-      if (!checkoutUrl) {
-        toast.error(
-          response?.message || 'Could not start the payment. Please try again.'
+        window.location.href = checkoutUrl;
+      } catch (error) {
+        const message = readApiError(
+          error,
+          'Could not start the payment. Please try again.'
         );
-        return;
+        toast.error(message);
       }
+    };
 
-      window.location.href = checkoutUrl;
-    } catch (error) {
-      const message = readApiError(
-        error,
-        'Could not start the payment. Please try again.'
-      );
-      toast.error(message);
-    }
-  };
+    const amount = Number(form.watch('amount')) || 0;
 
-  const amount = Number(form.watch('amount')) || 0;
+    return (
+      <Dialog open={visible} onOpenChange={handleClose}>
+        <DialogContent className="max-w-md p-4 sm:p-6 bg-card">
+          <DialogHeader className="border-b border-dashed dark:border-border pb-3 text-left mb-4">
+            <DialogTitle className="flex items-center gap-3 text-base font-medium text-[#0C0C0D] dark:text-white">
+              <Image
+                src={paystackLogo}
+                alt=""
+                width={32}
+                height={32}
+                className="size-8 rounded-md"
+              />
+              {paysDebt ? 'Pay what you owe' : 'Fund with Paystack'}
+            </DialogTitle>
+          </DialogHeader>
 
-  return (
-    <Dialog open={visible} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md p-4 sm:p-6 bg-card">
-        <DialogHeader className="border-b border-dashed dark:border-border pb-3 text-left mb-4">
-          <DialogTitle className="flex items-center gap-3 text-base font-medium text-[#0C0C0D] dark:text-white">
-            <Image
-              src={paystackLogo}
-              alt=""
-              width={32}
-              height={32}
-              className="size-8 rounded-md"
-            />
-            Fund with Paystack
-          </DialogTitle>
-        </DialogHeader>
+          <p className="text-sm font-normal text-[#0C0C0D] dark:text-white mb-4">
+            {paysDebt
+              ? 'Pay by card and what you owe is cleared as soon as the payment goes through. You can also pay part of it now; the rest comes out of your next sales.'
+              : 'Enter the amount you want to add to your wallet. You’ll pay on Paystack, or on Flutterwave if Paystack is unavailable, then come back here.'}
+          </p>
 
-        <p className="text-sm font-normal text-[#0C0C0D] dark:text-white mb-4">
-          Enter the amount you want to add to your wallet. You’ll pay on
-          Paystack, or on Flutterwave if Paystack is unavailable, then come back
-          here.
-        </p>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm font-medium text-[#333333] dark:text-gray-300">
-                    Amount
-                  </FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#646A86] dark:text-gray-400">
-                        ₦
-                      </span>
-                      <Input
-                        inputMode="numeric"
-                        placeholder="Enter amount"
-                        className="h-12 rounded-lg pl-8"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(e.target.value.replace(/[^\d]/g, ''))
-                        }
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex justify-end gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleClose}
-                className="min-w-28"
-                disabled={isLoading}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="min-w-28" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Processing…
-                  </>
-                ) : (
-                  `Fund ₦${amount.toLocaleString()}`
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium text-[#333333] dark:text-gray-300">
+                      Amount
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#646A86] dark:text-gray-400">
+                          ₦
+                        </span>
+                        <Input
+                          inputMode="numeric"
+                          placeholder="Enter amount"
+                          className="h-12 rounded-lg pl-8"
+                          {...field}
+                          onChange={(e) =>
+                            field.onChange(e.target.value.replace(/[^\d]/g, ''))
+                          }
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
-  );
-});
+              />
+
+              <div className="flex justify-end gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClose}
+                  className="min-w-28"
+                  disabled={isLoading}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" className="min-w-28" disabled={isLoading}>
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Processing…
+                    </>
+                  ) : (
+                    `Fund ₦${amount.toLocaleString()}`
+                  )}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+);
