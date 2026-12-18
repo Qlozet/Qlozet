@@ -10,6 +10,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   AI_TOKENS_TAB_SLUG,
+  PAYMENTS_TAB_SLUG,
   fieldKeysForTab,
   type SettingsTab,
 } from '../lib/settings-tabs';
@@ -21,6 +22,7 @@ import type {
 import { SettingsSection } from '../molecules/settings-section';
 import { SettingsTabActions } from '../molecules/settings-tab-actions';
 import { TokenPacksCard } from './token-packs-card';
+import { SplitPaymentsCard } from './split-payments-card';
 import { ListingReviewNotice } from '../molecules/listing-review-notice';
 import { VendorVerificationNotice } from '../molecules/vendor-verification-notice';
 import { SettingsLastChanged } from '../molecules/settings-last-changed';
@@ -91,6 +93,8 @@ export const SettingsContent = ({
       />
 
       {tab.slug === AI_TOKENS_TAB_SLUG && <TokenPacksCard />}
+
+      {tab.slug === PAYMENTS_TAB_SLUG && <SplitPaymentsCard />}
 
       {tab.sections.some((s) => s.id === 'listing-review') && (
         <ListingReviewNotice

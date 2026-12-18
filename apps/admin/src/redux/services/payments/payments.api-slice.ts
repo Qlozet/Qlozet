@@ -54,6 +54,40 @@ export interface FloatCheck {
   errors?: Record<string, string>;
 }
 
+export type SplitNotReadyReason = 'no_bank' | 'setup_failed' | 'waiting';
+
+/** GET /admin/payments/subaccounts/readiness */
+export interface SplitReadiness {
+  settlement_mode: 'wallet' | 'split';
+  /** Stores that can sell now (approved or verified, active). */
+  total: number;
+  /** Have a working Flutterwave subaccount: can still sell in split mode. */
+  ready: number;
+  /** Also have the Paystack backup. */
+  backup_ready: number;
+  /** Would stop taking orders in split mode. */
+  not_ready: number;
+  no_bank: number;
+  setup_failed: number;
+  waiting: number;
+  /** Up to 50 of the not-ready stores, by name. */
+  stores: {
+    business_id: string;
+    business_name: string;
+    reason: SplitNotReadyReason;
+    error: string | null;
+  }[];
+}
+
+/** POST /admin/payments/subaccounts/sync */
+export interface SubaccountSyncResult {
+  checked: number;
+  ready: number;
+  backup_ready: number;
+  failed: { business_id: string; error: string }[];
+  remaining: number;
+}
+
 // The list route returns { data: rows } with no message, which the backend
 // envelope wraps again (data.data). Accept either shape.
 const rowsOf = (res: unknown): HeldRefund[] => {
@@ -86,6 +120,22 @@ export const paymentsApiSlice = baseAPI.injectEndpoints({
       invalidatesTags: ['HeldRefunds'],
     }),
 
+    getSplitReadiness: builder.query<ApiResponse<SplitReadiness>, void>({
+      query: () => ({
+        url: '/admin/payments/subaccounts/readiness',
+        method: 'GET',
+      }),
+      providesTags: ['SplitReadiness'],
+    }),
+
+    syncSubaccounts: builder.mutation<ApiResponse<SubaccountSyncResult>, void>({
+      query: () => ({
+        url: '/admin/payments/subaccounts/sync?limit=50',
+        method: 'POST',
+      }),
+      invalidatesTags: ['SplitReadiness'],
+    }),
+
     getFloatCheck: builder.query<ApiResponse<FloatCheck>, void>({
       query: () => ({ url: '/admin/payments/refunds/float', method: 'GET' }),
       providesTags: ['HeldRefunds'],
@@ -97,4 +147,6 @@ export const {
   useGetHeldRefundsQuery,
   useMarkRefundPaidMutation,
   useGetFloatCheckQuery,
+  useGetSplitReadinessQuery,
+  useSyncSubaccountsMutation,
 } = paymentsApiSlice;

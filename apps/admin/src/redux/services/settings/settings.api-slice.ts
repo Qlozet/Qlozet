@@ -176,6 +176,14 @@ export interface PlatformSettings {
   flutterwave_enabled?: boolean;
   /** Sends a payout through Flutterwave when Paystack refuses it. */
   flutterwave_payouts_enabled?: boolean;
+  /**
+   * How stores get paid. 'wallet': Qlozet collects and pays out 14 days later.
+   * 'split': each card payment sends the store's share to its own subaccount.
+   * Switched from the Split payments card, never the tab's Save.
+   */
+  settlement_mode?: 'wallet' | 'split';
+  /** Split mode: ₦ a store may owe before its listings stop selling (0 = no limit). */
+  split_debt_limit?: number;
 
   createdAt?: string;
   updatedAt?: string;
