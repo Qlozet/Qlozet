@@ -307,6 +307,21 @@ export const SETTINGS_TABS: SettingsTab[] = [
         ],
       },
       {
+        id: 'split-payments',
+        title: 'Split payments',
+        description:
+          "Only used while split payments are on (see the card above). Refunds come out of the store's next sales; past this limit its listings stop selling until it pays.",
+        fields: [
+          {
+            key: 'split_debt_limit',
+            label: 'Most a store may owe',
+            help: "A store owing more than this from refunds, penalties and chargebacks can't be bought from until it pays some back. 0 means no limit.",
+            ...NAIRA,
+            integer: true,
+          },
+        ],
+      },
+      {
         id: 'reporting-currency',
         title: 'Reporting',
         description:
@@ -761,6 +776,7 @@ export const FIELD_FALLBACKS: Partial<
   naira_processor: 'paystack',
   flutterwave_enabled: false,
   flutterwave_payouts_enabled: false,
+  split_debt_limit: '50000',
   fx_markup_percent: '2',
   base_currency: 'USD',
   vendor_verification_mode: 'qoreid',
@@ -785,6 +801,9 @@ export const SETTINGS_TAB_PARAM = 'tab';
  * pair — so both the content and the tab's field list have to know it by name.
  */
 export const AI_TOKENS_TAB_SLUG = 'ai-and-tokens';
+
+/** The Payments tab carries the split payments switch above its fields. */
+export const PAYMENTS_TAB_SLUG = 'payments';
 
 export const DEFAULT_SETTINGS_TAB = SETTINGS_TABS[0];
 
