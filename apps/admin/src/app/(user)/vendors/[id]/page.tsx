@@ -16,6 +16,7 @@ import { VendorAnalyticsSection } from '@/pattern/vendors/details/organisms/vend
 import { TopProductsTable } from '@/pattern/vendors/details/organisms/top-products-table';
 import { VendorCatalogueSection } from '@/pattern/vendors/details/organisms/vendor-catalogue-section';
 import { WalletDetailsSection } from '@/pattern/vendors/details/organisms/wallet-details-section';
+import { VendorStatementSection } from '@/pattern/vendors/details/organisms/vendor-statement-section';
 import { VendorNotesSection } from '@/pattern/vendors/details/organisms/vendor-notes-section';
 import { ActivityLogTable } from '@/pattern/vendors/details/organisms/activity-log-table';
 import { VendorTicketsTable } from '@/pattern/vendors/details/organisms/vendor-tickets-table';
@@ -117,6 +118,7 @@ const VendorDetailsPage = () => {
 
       {/* 5. Wallet details */}
       <WalletDetailsSection businessId={id} vendor={vendor} />
+      <VendorStatementSection businessId={id} />
 
       {/* 6. Internal notes and flags */}
       <VendorNotesSection businessId={id} />

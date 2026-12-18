@@ -143,9 +143,16 @@ const Notices = ({ wallet }: { wallet: VendorWallet }) => {
     <div className="space-y-2">
       {wallet.owed_balance > 0 && (
         <Notice tone="danger">
-          Owes {formatNaira(wallet.owed_balance)} from refunded orders.
-          Withdrawals stay blocked until it is recovered from the next earnings
-          release.
+          Owes {formatNaira(wallet.owed_balance)} from refunded orders. It comes
+          out of the store&apos;s next earnings, and withdrawals stay blocked
+          until it is cleared.
+        </Notice>
+      )}
+      {(wallet.owed_reserved ?? 0) > 0 && (
+        <Notice tone="warn">
+          {formatNaira(wallet.owed_reserved)} more is being taken from a sale
+          that is still being paid. It is cleared when the payment lands, or
+          goes back to what is owed if it fails.
         </Notice>
       )}
       {wallet.withdrawal_hold > 0 && (
@@ -360,6 +367,11 @@ export const WalletDetailsSection = ({
             />
             <Row
               label="Owed to the platform"
+              hint={
+                wallet?.owed_reserved
+                  ? `plus ${formatNaira(wallet.owed_reserved)} being recovered from a sale`
+                  : undefined
+              }
               value={formatNaira(wallet?.owed_balance)}
             />
             <Row

@@ -70,6 +70,8 @@ export const baseAPI = createApi({
     'AssistantConversation',
     'AssistantDigest',
     'CurrentUser',
+    // Refunds held for a bank transfer + provider balances (split payments)
+    'HeldRefunds',
   ],
   // Pages stay ready for 5 minutes after leaving them, so going back is
   // instant. A copy older than 30 seconds still refreshes in the background

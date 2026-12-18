@@ -19,7 +19,11 @@ import {
   useGetEarningsStatementQuery,
 } from '@/redux/services/wallet/wallet.api-slice';
 import { Button } from '@/components/ui/button';
-import { useGetTokenBalanceQuery } from '@/redux/services/tokens/tokens.api-slice';
+import {
+  TOKEN_CHECKOUT_KEY,
+  useGetTokenBalanceQuery,
+  useLazyConfirmTokenCheckoutQuery,
+} from '@/redux/services/tokens/tokens.api-slice';
 import { DataTable } from '@/pattern/common/organisms/table/data-table';
 import { TableToolbar } from '@/pattern/common/molecules/table-toolbar';
 import { WalletStatsSection } from '../molecules/wallet-stats-section';
@@ -155,8 +159,11 @@ export const WalletPageTemplate: React.FC = () => {
     refetch: refetchBalance,
   } = useGetWalletBalanceQuery();
 
-  const { data: tokenData, isLoading: isTokenLoading } =
-    useGetTokenBalanceQuery();
+  const {
+    data: tokenData,
+    isLoading: isTokenLoading,
+    refetch: refetchTokens,
+  } = useGetTokenBalanceQuery();
 
   // Whether a payout bank account is linked — drives the setup banner below.
   const { data: payoutRes, isLoading: isPayoutLoading } =
@@ -175,6 +182,7 @@ export const WalletPageTemplate: React.FC = () => {
   } = useGetWalletTransactionsQuery({ status: 'all' });
 
   const [verifyPayment] = useLazyVerifyWalletPaymentQuery();
+  const [confirmTokenCheckout] = useLazyConfirmTokenCheckoutQuery();
 
   // On return from Paystack checkout the URL carries `?reference=…&trxref=…`.
   // Verify it once, credit the wallet, refresh the data, then strip the params.
@@ -185,18 +193,55 @@ export const WalletPageTemplate: React.FC = () => {
     if (!reference || verifiedRef.current) return;
     verifiedRef.current = true;
 
+    // A token pack bought by card (split payments) returns here too; the
+    // modal remembered its reference before leaving.
+    let tokenRef: string | null = null;
+    try {
+      tokenRef = sessionStorage.getItem(TOKEN_CHECKOUT_KEY);
+      sessionStorage.removeItem(TOKEN_CHECKOUT_KEY);
+    } catch {
+      tokenRef = null;
+    }
+
+    // true when the reference was a token purchase (toast already shown).
+    const confirmTokens = async (): Promise<boolean> => {
+      const res = await confirmTokenCheckout(reference).unwrap();
+      const result = res?.data;
+      if (result?.status === 'success' || (result?.tokens_added ?? 0) > 0) {
+        toast.success(
+          `${(result?.tokens_added ?? 0).toLocaleString()} tokens added.`
+        );
+      } else {
+        toast.message(
+          'Your card payment is not confirmed yet. The tokens are added as soon as it goes through.'
+        );
+      }
+      refetchTokens();
+      return true;
+    };
+
     (async () => {
       try {
+        if (tokenRef === reference) {
+          await confirmTokens();
+          return;
+        }
         const res = await verifyPayment(reference).unwrap();
         toast.success(res?.message || 'Wallet funded successfully.');
         refetchBalance();
         refetchTransactions();
       } catch (err) {
-        const message = readApiError(
-          err,
-          'We could not verify your payment. Please contact support if you were charged.'
-        );
-        toast.error(message);
+        // The reference may be a token purchase whose note was lost (another
+        // tab, storage blocked): try that before reporting a failure.
+        const wasTokens =
+          tokenRef !== reference && (await confirmTokens().catch(() => false));
+        if (!wasTokens) {
+          const message = readApiError(
+            err,
+            'We could not verify your payment. Please contact support if you were charged.'
+          );
+          toast.error(message);
+        }
       } finally {
         // Strip query params synchronously from the browser address bar
         // so a manual refresh doesn't trigger verification again.
@@ -206,6 +251,8 @@ export const WalletPageTemplate: React.FC = () => {
   }, [
     searchParams,
     verifyPayment,
+    confirmTokenCheckout,
+    refetchTokens,
     refetchBalance,
     refetchTransactions,
     router,

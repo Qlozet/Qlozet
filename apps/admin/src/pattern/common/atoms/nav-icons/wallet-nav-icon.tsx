@@ -12,7 +12,10 @@ export const WalletNavIcon = ({ width, height }: IIconProps) => {
   const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
-    if (pathname.startsWith(`${APP_ROUTES.wallet}`)) {
+    if (
+      pathname.startsWith(`${APP_ROUTES.wallet}`) ||
+      pathname.startsWith(`${APP_ROUTES.payments}`)
+    ) {
       setColor(`${NAV_ICON_ACTIVE}`);
     } else {
       setColor(`${NAV_ICON_INACTIVE}`);
