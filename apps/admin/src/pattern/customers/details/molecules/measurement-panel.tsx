@@ -37,7 +37,8 @@ export const LABELS: Record<string, string> = {
   hip: 'Hip Circ.',
   hips: 'Hip Circ.',
   arm_length: 'Arm Length',
-  sleeve_length: 'Sleeve Length',
+  sleeve_length: 'Sleeve (Neck to Wrist)',
+  shoulder_to_wrist: 'Sleeve (Shoulder to Wrist)',
   upper_arm: 'Upper Arm Circum.',
   bicep: 'Bicep Circum.',
   elbow: 'Elbow Circum.',
@@ -97,6 +98,7 @@ export const GROUPS: { title: string; keys: string[] }[] = [
     title: 'Arms',
     keys: [
       'arm_length',
+      'shoulder_to_wrist',
       'sleeve_length',
       'upper_arm',
       'bicep',

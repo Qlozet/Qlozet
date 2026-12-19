@@ -21,7 +21,8 @@ export const MEASUREMENT_LABELS: Record<string, string> = {
   hip: 'Hips',
   hips: 'Hips',
   arm_length: 'Arm Length',
-  sleeve_length: 'Sleeve Length',
+  sleeve_length: 'Sleeve (Neck to Wrist)',
+  shoulder_to_wrist: 'Sleeve (Shoulder to Wrist)',
   upper_arm: 'Upper Arm',
   bicep: 'Bicep',
   elbow: 'Elbow',
@@ -79,6 +80,8 @@ export const MEASUREMENT_DEFINITIONS: Record<string, string> = {
   across_back: 'Across the back between the two back armpit folds, arms down.',
   arm_length: 'Shoulder bone to wrist bone, arm relaxed at the side.',
   sleeve_length: 'Centre back of the neck, over the shoulder, to the wrist.',
+  shoulder_to_wrist:
+    'Shoulder seam to the wrist, as a tailor measures a sleeve.',
   bicep: 'Around the fullest part of the upper arm, arm relaxed.',
   upper_arm: 'Around the fullest part of the upper arm, arm relaxed.',
   forearm: 'Around the fullest part of the forearm.',
