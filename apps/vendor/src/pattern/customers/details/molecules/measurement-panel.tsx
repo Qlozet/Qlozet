@@ -54,6 +54,7 @@ export const GROUPS: { title: string; keys: string[] }[] = [
     title: 'Arms',
     keys: [
       'arm_length',
+      'shoulder_to_wrist',
       'sleeve_length',
       'upper_arm',
       'bicep',

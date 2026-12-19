@@ -36,7 +36,7 @@ export const NEED_KEYS: Record<string, string[]> = {
   waist: ['waist', 'belly_waist'],
   hip: ['hip', 'hips'],
   shoulder: ['shoulder_width', 'shoulder_breadth', 'shoulder'],
-  sleeve: ['sleeve_length', 'arm_length'],
+  sleeve: ['shoulder_to_wrist', 'sleeve_length', 'arm_length'],
   top_length: [
     'nape_to_waist',
     'shoulder_to_crotch',
